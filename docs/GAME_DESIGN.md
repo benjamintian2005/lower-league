@@ -1,6 +1,6 @@
 # Game design
 
-This document separates established direction from provisional mechanics. No example value here is finalized balance.
+This document separates established direction from provisional mechanics and unresolved details. Structural counts explicitly specified below are established product direction; they do not settle numerical balance. Ratings, costs, rewards, probabilities, match coefficients, and recipe thresholds remain provisional until evaluated through playtests.
 
 ## Campaign — established direction
 
@@ -27,17 +27,19 @@ Progressive information disclosure is established:
 - **Layer 2:** role, traits, potential
 - **Layer 3:** detailed underlying attributes
 
-Players have underlying football attributes; traits grant contextual special capabilities. Players age season by season, peak around age 28, and minutes contribute to probabilistic development. Young players are uncertain investments.
+Roles, traits, and attributes are separate concepts: roles describe a player's contribution to squad combinations; traits provide contextual special capabilities; attributes describe underlying football capabilities. The information layers disclose these independently: role and traits at Layer 2, detailed attributes at Layer 3.
 
-**Provisional:** “around age 28” is a design anchor, not a fixed peak curve. Minutes and development probabilities have no specified formula. Attributes, role taxonomy, trait list, rarity tiers, and information reveal rules remain open.
+Players age season by season, peak around age 28, and minutes contribute to probabilistic development. Young players are uncertain investments.
+
+**Provisional:** “around age 28” is a design anchor, not a fixed peak curve. Minutes and development probabilities have no specified formula. Attributes, role taxonomy, trait list, rarity tiers, and information reveal rules remain open. All development numbers and tuning remain provisional.
 
 ## Managers and synergies
 
-Managers have a preferred formation and philosophy, distinct specialties, and influence or amplify synergies. Hiring and firing should be fluid. A manager does not exclusively determine which synergies can activate.
+Managers have a preferred formation and football philosophy, with distinct specialties tied to particular synergies. Hiring and firing should be fluid. A manager amplifies relevant synergies but never gates their activation; the same player can be valuable under different managers because their specialties and the squad context differ.
 
-Synergies are predefined combinations of complementary player roles. Players assemble them; managers amplify particular combinations; formations influence assembly difficulty. Provisional example names are **Transition Attack**, **Controlled Build-up**, **Wide Overload**, **Midfield Control**, and **Direct Outlet**. These are examples for design exploration, not a finalized catalog.
+Synergies are football-inspired, predefined combination recipes built from complementary player roles, rather than simple faction-based player counting. Role contributions produce progressive activation stages inspired by TFT. Players can build toward and complete combinations; managers amplify particular combinations without gating them; formations influence how easily their role combinations can be assembled. Provisional example names are **Transition Attack**, **Controlled Build-up**, **Wide Overload**, **Midfield Control**, and **Direct Outlet**. These are design examples, not a finalized catalog or permanent recipes.
 
-**Unresolved:** role definitions, recipe thresholds, strength tiers, how partial combinations behave, and the precise manager amplification model.
+**Unresolved:** role definitions, recipe contents, activation stages and thresholds, how partial combinations behave, how formation changes assembly difficulty, and the precise manager amplification model. All thresholds and strength values are provisional.
 
 ## Market
 

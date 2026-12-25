@@ -13,7 +13,10 @@ Resolve these through focused prototypes and playtests. They are not implicit pe
 ## Squad and synergies
 
 - Which formations are available initially, and how do formation and position fit affect performance?
-- What are the player role taxonomy and synergy recipe rules?
+- What is the player role taxonomy, and what role combinations make each synergy recipe?
+- How many progressive activation stages should recipes have, and what should partial activation do?
+- How should formations change the ease of assembling a recipe without becoming hard gates?
+- How should manager specialties amplify synergies, and how can players read a player's value under different managers?
 - What does a three-copy upgrade change, and how does it handle copies with different states?
 - How much positional mismatch should matter?
 
@@ -29,7 +32,7 @@ Resolve these through focused prototypes and playtests. They are not implicit pe
 - Which attributes are needed for the first simulation slice, and what should each mean to a player?
 - How do traits interact with attributes, roles, and match situations?
 - What progression curve and age effects make young investments uncertain while keeping aging meaningful?
-- How do manager specialties amplify combinations without gating them?
+- Which numerical values should be tuned first, and what playtest evidence should support those changes?
 
 ## Product and technical
 

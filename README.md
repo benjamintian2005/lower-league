@@ -2,7 +2,7 @@
 
 Lower League is a casual, browser-based football squad-building roguelike. Players build a club from Division 10 toward the Champions League; matches evaluate the decisions made while recruiting, developing, and composing a squad.
 
-This repository currently contains the product foundation and development guidance. The game application has not been implemented.
+This repository contains the product foundation and a first playable browser prototype for squad building.
 
 ## Start here
 
@@ -19,10 +19,23 @@ This repository currently contains the product foundation and development guidan
 
 ## Current status
 
-Documentation foundation only. No runtime, dependencies, or gameplay systems have been added. The first implementation milestone should establish a small, deterministic simulation slice and test harness before building the interface around it.
+Phase 1 is a local browser prototype: a persistent squad screen, a 5-3-2 starting XI, player inspection, role-recipe tracking, a mock transfer window, and a contextual matchday briefing. It has no backend, persistence, or match simulation. Its numerical values and mock data are provisional.
+
+The product direction establishes one persistent squad-building home screen. Markets and matches/results are contextual phases on that screen; the pitch and squad remain its visual center. The synergy direction is role-based combination recipes with progressive activation, influenced by formation and amplified by managers.
+
+## Run locally
+
+```sh
+npm install
+npm run dev
+```
+
+Run the focused interaction suite with `npm test`, and create a production build with `npm run build`.
 
 ## Initial technical direction
 
-**Recommendation for the first browser prototype:** React, TypeScript, and Vite. React fits the card, pitch, and contextual phase interface; TypeScript helps keep player, squad, and simulation boundaries explicit; Vite provides a small browser development/build setup. This is a recommendation, not an installed or locked stack. Revisit it if the prototype’s rendering needs make a canvas-first approach clearly more suitable.
+**Current stack:** React, TypeScript, and Vite. React fits the card, pitch, and contextual phase interface; TypeScript keeps player, squad, and recipe types explicit; Vite provides a small browser development/build setup. Player data and synergy recipes live outside UI components. Local React state supports this first slice; persistence is not implemented.
 
-Keep a small framework-independent domain/simulation module separate from React. Put types and pure rules for squad composition, position fit, synergies, and match evaluation there; pass balance configuration and a seeded random source into logic that needs them. Keep UI state and rendering in the browser layer. Add persistence only after a concrete prototype need is known. Avoid premature packages and abstractions.
+The current slice keeps player/formation types and the role-recipe evaluator outside React components; UI state and rendering stay in the browser layer. As the simulation grows, keep its rules framework-independent, put tuning in explicit data, and inject seeded randomness where needed. Match evaluation, persistence, and randomized market generation are not implemented yet. Avoid premature packages and abstractions.
+
+Treat structural decisions separately from numerical tuning. Current structural direction includes the twelve positions, squad and market sizes, and campaign format; ratings, costs, rewards, probabilities, recipe thresholds, and other balance values remain provisional until tested.

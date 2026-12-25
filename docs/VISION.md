@@ -12,7 +12,7 @@ The inspirations are Teamfight Tactics, Balatro, Super Auto Pets, and football s
 
 Players should make consequential choices with incomplete information, discover combinations, invest in uncertain talent, and understand how their choices influenced match outcomes. A session should move quickly and keep attention on the squad.
 
-The interface should make the squad screen the home experience. Transfer markets and match results appear as contextual phases within that experience, rather than as permanent destinations in a dashboard.
+The interface has one persistent squad-building home screen, with the football pitch and squad as its visual centerpiece. Transfer markets during designated windows, and matches and results, appear as contextual phases of that same experience rather than permanent destinations in a dashboard.
 
 ## Status language
 
@@ -20,4 +20,4 @@ The interface should make the squad screen the home experience. Transfer markets
 - **Provisional:** a concrete direction or example to explore; subject to playtesting and revision.
 - **Unresolved:** missing or conflicting information that needs a product decision.
 
-Illustrative numbers and example synergy names in the design documents are not balance commitments.
+Illustrative synergy names are not a finalized catalog. Numerical balancing, including ratings, rewards, costs, probabilities, and activation thresholds, remains provisional. Structural direction such as the specified positions and campaign format is established unless a decision record says otherwise.
