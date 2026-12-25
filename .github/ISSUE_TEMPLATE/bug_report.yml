@@ -1,0 +1,39 @@
+name: Bug report
+description: Report a reproducible issue in the current project
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Describe what happened and the smallest reliable way to reproduce it.
+  - type: input
+    id: area
+    attributes:
+      label: Area
+      description: Documentation, tooling, interface, simulation, or another area
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. ...\n2. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Environment and evidence
+      description: Browser/OS, relevant logs, screenshots, or links
