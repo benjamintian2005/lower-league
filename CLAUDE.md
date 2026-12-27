@@ -58,8 +58,24 @@ match as 8 identical Bernoulli chances per side. Consequently:
   `formationSynergyEaseByFormationId` only having 5-3-2 entries.
 - Youth investment is inert; there is no aging or development loop.
 
-Nothing that makes a squad *feel* distinct has anywhere to express itself. See
-`docs/decisions/006-match-engine-situational-channels.md`.
+And from the 2026-12-26 verification:
+
+- Four of five recipes need only **two** roles, so the default starting XI
+  begins with **three of five recipes already Activated** — there is no
+  chemistry left to discover.
+- `evaluateSynergies` matches on a `Set` of roles, so **position is irrelevant
+  to chemistry**: a Target Forward at centre-back still completes Direct Outlet.
+- Elite rarity is **unreachable** — weighted in config, but no Elite player
+  exists in `players.ts`.
+
+Nothing that makes a squad *feel* distinct has anywhere to express itself. The
+next milestone is **2.3**, specified in
+`docs/decisions/006-match-engine-situational-channels.md` — **proposed, not
+approved. Do not start building it unasked.**
+
+Read `docs/HANDOFF.md` §0 first: it reconciles every claim in the handoff body
+against the real code, and the body is stale in ways that matter (role names,
+recipe sizes, test counts, which phase is next).
 
 ## Working protocol
 

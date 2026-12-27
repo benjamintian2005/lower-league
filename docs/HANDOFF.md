@@ -9,6 +9,140 @@
 
 ---
 
+# 0. Verification addendum — 2026-12-26
+
+**Added after the handoff was written.** The body below is preserved unchanged
+as the historical record of product intent. This section resolves every
+claim in it that the document itself marked "verify before assuming," against a
+real checkout, a full test run, both simulation harnesses, and a complete season
+played in the browser.
+
+Where this addendum and the body disagree, **this addendum describes the code**
+and the body describes the intent.
+
+## 0.1 Environment corrections
+
+| Body says | Actual |
+| --- | --- |
+| Project folder `~/Documents/Codex/2026-12-24/new-chat/` | `~/Downloads/lower-league` (migrated 2026-12-26, history intact; the old folder still exists untouched) |
+| Phase 2 / 2.1 "implemented but uncommitted, not merged, not pushed" | Committed as `06f14e7` and pushed. `main` remains documentation-only. Open as PR #1. |
+| Phase 1 commit `a855771`, bootstrap `b108a58` | Both confirmed, both in ancestry. |
+| "`npm test`: 46 tests passed" (§12.4) | **51 tests across 13 files.** `npm run build` clean. Both harnesses reproduce from their seeds. |
+| "Phase 2.2 proposed but not yet completed" (§1.3, §14) | **Phase 2.2 is complete.** See `docs/STRATEGIC_VALIDATION.md` and `npm run simulate:strategic`. |
+
+The next milestone is **not** Phase 2.2. `docs/ROADMAP.md` already names it
+**2.3 — Match identity prototypes**, and `docs/decisions/006` is the proposal
+for it. Use the repository's "2.3" vocabulary, not "Phase 3".
+
+## 0.2 The known-weakness list (§13.1), re-checked
+
+| # | Body's claim | Verified |
+| --- | --- | --- |
+| 1 | Only 5-3-2 playable | **Confirmed.** `FORMATIONS` contains one entry. 4-3-3 and 4-2-3-1 exist only inside the Phase 2.2 harness. |
+| 2 | Opponents are near-clone templates | **Confirmed, and worse than described.** In a live matchday 3, Millgate Athletic posted 71.7 attack / 72.3 defence — identical to the player's club to one decimal. |
+| 3 | Manager philosophy does not influence matches | **Confirmed.** `Manager.philosophy` appears nowhere in `match.ts`. All three philosophies produce byte-identical paired results. |
+| 4 | Cannot hire or fire managers | **Confirmed.** No hire/fire/manager-market code exists. |
+| 5 | Recipes add generic attack/defence | **Confirmed.** `synergyStrengthByStage` is keyed on stage only; recipe identity is mechanically inert. |
+| 6 | Age and potential affect nothing | **Confirmed.** `age` and `potential` appear in exactly one place in `src/game/` — the harness's youth-policy sort key. No development or aging loop exists. |
+| 7 | Inspector shows all layers at once | **Confirmed** visually: rating, age, rarity, traits, potential and all six attributes render simultaneously. |
+| 8 | Explanations do not map to goal events | **Confirmed.** A live 0-1 loss produced a seven-row component breakdown that never mentioned the goal. |
+| 9 | Rerolls may reintroduce earlier offers | Still true; still an unresolved design choice, not a defect. |
+| 10 | Elite tier configured but has no candidates | **Confirmed and still open.** `MARKET_CONFIG.rarityWeights` declares `Elite: 0.5`, but `players.ts` contains only Common (7), Uncommon (10) and Rare (7). **No Elite player exists.** Phase 2.1 fixed the *algorithm* so an empty tier is skipped rather than distorting the board — it did not fill the *content* gap. Elite is currently unreachable. |
+| 11 | Home assignment balanced, no home advantage modelled | **Confirmed.** |
+| 12 | Campaign resets on reload | **Confirmed.** No `localStorage`/`indexedDB` usage anywhere in `src/`. |
+
+Also confirmed absent: the three-copy duplicate upgrade of §5.9 (no duplicate,
+copy-counter or upgrade code exists) and any bench substitute-minutes rule
+(§5.8).
+
+## 0.3 Divergences the body does not record
+
+These were found during verification and are **not** in the handoff's weakness
+list. Two of them change how §6 should be read.
+
+### 0.3.1 The role vocabulary in code is not the role library in §5.6
+
+§5.6 proposes eleven roles and warns that "naming has not been fully
+normalized." The divergence is larger than naming. Implemented roles are:
+
+`Sweeper Keeper`, `Ball-Playing Defender`, `Defensive Stalwart`, `Wingback`,
+`Anchor`, `Deep-Lying Playmaker`, `Box-to-Box`, `Creator`, `Target Forward`,
+`Channel Runner`, `Pressing Forward`.
+
+Four roles named in §5.6 — **Ball Winner, Advanced Playmaker, Inside Forward,
+Poacher** — do not exist in code at all. Conversely the code has a goalkeeper
+role (`Sweeper Keeper`) that §5.6 omits entirely, plus `Defensive Stalwart`,
+`Pressing Forward` and `Channel Runner`.
+
+Consequence: **the synergy table in §6.3 describes recipes that cannot be built
+from the implemented role library.** Treat §6.3 as intent, not as a spec.
+
+### 0.3.2 Four of five recipes need two roles, not three
+
+§6.4 describes progressive activation as 2/3 Emerging → 3/3 Activated. The
+implemented recipes are:
+
+| Recipe | Required roles | Size |
+| --- | --- | ---: |
+| Controlled Build-up | Ball-Playing Defender + Deep-Lying Playmaker | 2 |
+| Transition Attack | Anchor + Channel Runner | 2 |
+| Wide Overload | Wingback + Creator | 2 |
+| Midfield Control | Anchor + Deep-Lying Playmaker + Creator | 3 |
+| Direct Outlet | Target Forward + Channel Runner | 2 |
+
+So for four recipes **one player makes a recipe Emerging and two Activate it.**
+
+This has a visible gameplay consequence the handoff never anticipated: **the
+default starting XI begins with three of the five recipes already Activated**
+(Controlled Build-up 2/2, Wide Overload 2/2, Midfield Control 3/3) and the other
+two already Emerging — before the player makes a single decision. There is no
+chemistry to discover, because the squad ships at near-maximum chemistry. This
+works directly against Principle 4 (rewarding discovery) and partly explains why
+the `synergy-completion` policy needed only 0.61 purchases per season to
+outperform every other strategy.
+
+### 0.3.3 Recipes ignore formation and position entirely
+
+`evaluateSynergies` matches against `new Set(players.map(p => p.role))`. Two
+consequences:
+
+- A second player of the same role contributes nothing.
+- **Where a player plays is irrelevant to chemistry.** A Target Forward fielded
+  at centre-back still completes Direct Outlet.
+
+§6.2 states that "formation influences how practical it is to assemble the
+ingredients." In code it does not: formation constrains only which *positions*
+are legal, and recipes never consult position or slot. The only formation-aware
+synergy term is `formationSynergyEaseByFormationId`, a flat per-recipe
+multiplier configured for 5-3-2 alone.
+
+### 0.3.4 The Phase 2.2 formation experiment is confounded
+
+Because `formationSynergyEaseByFormationId` has 5-3-2 entries only, the
+harness-only 4-3-3 and 4-2-3-1 default to ease `0`. Part of 5-3-2's ≤1pp edge is
+that configuration asymmetry rather than a property of the shape. Any rerun must
+configure ease for all shapes or disable it for all.
+
+## 0.4 What the body gets right
+
+Sections 2 (principles), 3 (is / is not), 4 (campaign and cadence), 5.1–5.5
+(the four player concepts, positions, layered presentation, no double-counting
+of overall), 10.2 (one persistent screen) and 11.2 (architecture) all match the
+implementation. The domain/UI separation, seeded injectable randomness and
+configuration-driven balance are real and are why 2,000-match paired experiments
+were possible at all.
+
+The §12.5 baseline numbers reproduce exactly.
+
+## 0.5 Standing instruction
+
+Re-verify this addendum the same way it was produced — `git log`, `npm test`,
+`npm run build`, both harnesses, and an actual played season — before relying on
+any line of it. It describes 2026-12-26 and will go stale exactly as the body
+did.
+
+---
+
 # Instructions to the receiving agent
 
 You are joining this project as a **principal game designer, technical co-founder, and engineering advisor**. Your job is not merely to write code. Your job is to help the founder turn a promising game concept into a coherent, enjoyable, maintainable game while teaching good AI-assisted software development practices.

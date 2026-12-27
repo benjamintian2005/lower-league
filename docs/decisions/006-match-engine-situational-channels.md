@@ -1,4 +1,4 @@
-# 006: The match engine needs situational channels
+# 006: Phase 2.3 — the match engine needs situational channels
 
 - **Status:** Proposed — awaiting founder approval
 - **Date:** 2026-12-26
@@ -69,7 +69,7 @@ on the known-weakness list is downstream of it or cosmetic by comparison.
 
 ## Decision proposed
 
-**Phase 3 should give the match engine situational channels before any new
+**Phase 2.3 should give the match engine situational channels before any new
 content, formation, manager, or balance work.**
 
 Replace the single undifferentiated chance pool with a small set of named
@@ -104,10 +104,10 @@ attribute weights already in `SLOT_ATTRIBUTE_WEIGHTS`. Then:
 ### Scope boundary
 
 This is an engine-shape change, **not** a content expansion. Explicitly out of
-scope for Phase 3: aging and development, the manager market, new divisions,
+scope for Phase 2.3: aging and development, the manager market, new divisions,
 persistent saves, new players, new traits, UI redesign of the inspector.
 
-Aging/development is the correct Phase 4 precisely *because* `youth-investment`
+Aging/development is the correct Phase 2.4 precisely *because* `youth-investment`
 cannot be evaluated until it exists — but it should not be built on top of an
 engine that cannot express what a developed player became.
 
@@ -140,11 +140,55 @@ engine that cannot express what a developed player became.
   could make builds feel mechanical. Mitigation: recipes weight channels by a
   vector, not a flag, so overlapping recipes blend rather than switch.
 
+## Additional findings from the 2026-12-26 verification
+
+These surfaced after the diagnosis above and sharpen it. Full detail in
+`docs/HANDOFF.md` §0.3.
+
+- **The squad ships at near-maximum chemistry.** Four of the five recipes
+  require only two roles, so one player makes a recipe Emerging and two Activate
+  it. The default starting XI begins with **three of five recipes already
+  Activated and the other two Emerging**, before the player decides anything.
+  Principle 4 (rewarding discovery) has nothing to discover. This also explains
+  why `synergy-completion` outperformed every other policy on only 0.61
+  purchases per season.
+- **Recipes ignore position entirely.** `evaluateSynergies` matches on
+  `new Set(players.map(p => p.role))`, so a Target Forward fielded at
+  centre-back still completes Direct Outlet, and a second player of the same
+  role contributes nothing. §6.2 of the handoff claims formation governs how
+  practical the ingredients are to assemble; in code it does not.
+- **The role vocabulary in code is not the proposed library.** Ball Winner,
+  Advanced Playmaker, Inside Forward and Poacher do not exist; the code instead
+  has Sweeper Keeper, Defensive Stalwart, Pressing Forward and Channel Runner.
+  The handoff's recipe table cannot be built from the implemented roles.
+- **Elite rarity is unreachable.** `rarityWeights` declares `Elite: 0.5` but no
+  Elite player exists in `players.ts` (7 Common / 10 Uncommon / 7 Rare). Phase
+  2.1 fixed the selection algorithm to skip empty tiers; the content gap
+  remains.
+
+### Consequences for this proposal
+
+Channels alone will not fix discovery. Phase 2.3 should therefore also:
+
+5. Make recipe **size and composition** a deliberate design choice rather than
+   an accident — if a recipe is worth pursuing it should take more than two
+   players, and the starting XI should not begin with most recipes complete.
+6. Decide whether recipes consult **formation slot** as well as role. This is
+   the cheapest way to make formation choice matter, and it is a prerequisite
+   for the claim in handoff §6.2.
+
+Both are additive to the channel work and share its acceptance criteria. The
+Elite content gap and the role-vocabulary normalization are **not** Phase 2.3
+work — they are content tasks to schedule separately, recorded here so they are
+not lost.
+
 ## Status of claims in this record
 
 - *Implemented behavior:* everything in the diagnosis table, read from
   `src/game/match.ts` and reproduced via `npm run simulate:strategic`.
 - *Observed result:* all quoted rates and intervals, from the Phase 2.2 harness.
-- *Recommendation:* the channel model, the channel set, and all Phase 3 scope.
+- *Recommendation:* the channel model, the channel set, and all Phase 2.3 scope.
 - *Unverified assumption:* that five channels are enough to make formations feel
-  distinct. This record proposes measuring that, not assuming it.
+  distinct, and that enlarging recipes restores discovery without making them
+  unreachable in a 14-player roster. This record proposes measuring both, not
+  assuming them.

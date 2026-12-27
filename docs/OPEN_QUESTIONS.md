@@ -2,6 +2,8 @@
 
 Resolve these through focused prototypes and playtests. They are not implicit permission to add extra systems.
 
+Questions marked **[answered 2026-12-26]** were settled by inspection rather than by playtest; the answer describes current code, not a committed design.
+
 ## Core loop and matches
 
 - What does the player do between matches, and how long should a division run take?
@@ -12,13 +14,13 @@ Resolve these through focused prototypes and playtests. They are not implicit pe
 
 ## Squad and synergies
 
-- Which formations are available initially, and how do formation and position fit affect performance?
+- Which formations are available initially, and how do formation and position fit affect performance? **[answered 2026-12-26]** One: 5-3-2. Position fit affects only an attribute penalty for secondary/out-of-position players; recipes ignore position entirely.
 - Which additional formations are needed to test whether multiple compositions are viable?
 - What is the player role taxonomy, and what role combinations make each synergy recipe?
-- How many progressive activation stages should recipes have, and what should partial activation do?
-- Should each synergy recipe affect a distinct match event or should recipes remain generic team-strength bonuses?
+- How many progressive activation stages should recipes have, and what should partial activation do? **[newly urgent]** Four of five recipes need only two roles, so Emerging means one player and the starting XI ships with three recipes Activated. Recipe size is now a live design question, not a tuning detail.
+- Should each synergy recipe affect a distinct match event or should recipes remain generic team-strength bonuses? **[answered 2026-12-26]** They are generic today, and `docs/decisions/006` proposes making them distinct. The open part is which event vocabulary.
 - How should players read their value under different managers?
-- Which match situations should Counterattack, Possession, and Gegenpress influence, and how are those situations represented in the simulator?
+- Which match situations should Counterattack, Possession, and Gegenpress influence, and how are those situations represented in the simulator? **[answered 2026-12-26, partially]** They influence nothing — `philosophy` is never read. `docs/decisions/006` proposes transition / build-up / press channels as the representation.
 - What does a three-copy upgrade change, and how does it handle copies with different states?
 
 ## Market and progression

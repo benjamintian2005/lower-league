@@ -24,7 +24,19 @@ An experiment-only harness compared quality-matched 5-3-2, 4-3-3, and 4-2-3-1 li
 
 ## 2.3 Match identity prototypes — proposed
 
-If approved, define a small deterministic match-situation vocabulary for philosophy experiments and explicit effect categories for synergy recipes. Keep formation validation in the experiment catalog while comparing multiple lineups. Decide whether player development is in scope before evaluating youth investment. This proposal does not authorize production gameplay or UI changes.
+Specified in `docs/decisions/006-match-engine-situational-channels.md`, pending
+approval. Replace the single undifferentiated chance pool in `match.ts` with a
+small set of named chance-creation channels — transition, build-up, wide,
+central, direct — so that synergy recipes weight channels instead of totals,
+manager philosophy becomes a value the engine actually reads, and formation
+shape has a mechanical consequence. Verification on 2026-12-26 added two
+requirements: recipe size must become a deliberate choice (four of five recipes
+need only two roles, so the starting XI already begins with three Activated),
+and a decision is needed on whether recipes consult formation slot as well as
+role. Keep formation validation in the experiment catalog. Decide whether player
+development is in scope before evaluating youth investment. This proposal does
+not authorize production gameplay or UI changes.
+
 
 ## 3. Development and breadth
 
