@@ -7,7 +7,7 @@ Questions marked **[answered 2026-12-26]** were settled by inspection rather tha
 ## Core loop and matches
 
 - What does the player do between matches, and how long should a division run take?
-- What match feedback makes the effects of squad decisions legible without overwhelming players? **[partly resolved in 2.3]** The report now reads "3 in transition, 5 through build-up, 5 from wide areas…" and names what each manager denies. Still no named goalscorers or minute-by-minute events.
+- What match feedback makes the effects of squad decisions legible without overwhelming players? **[largely resolved in 2.3b]** The report leads with a route-to-goal chart showing chances and goals per channel for both sides, with the component breakdown collapsed behind it. Still no named goalscorers or minute-by-minute events.
 - Should home fixtures affect match strength, or should home/away remain a scheduling label?
 - What outcome ranges should be considered healthy after experiments cover multiple formations and compositions?
 - What happens when the player does not finish first? Is there relegation, retry, or another consequence?

@@ -1,4 +1,4 @@
-import type { Player, SynergyProgress, SynergyRecipe } from '../types/game'
+import type { Player, PlayerRole, SynergyProgress, SynergyRecipe, SynergyStage } from '../types/game'
 
 /**
  * Every recipe takes three roles. Phase 2.3 grew the four two-role recipes
@@ -33,4 +33,41 @@ export function evaluateSynergies(players: Player[]): SynergyProgress[] {
 
     return { recipe, matchedRoles, stage }
   })
+}
+
+/** The roles a recipe still needs, in the order the recipe lists them. */
+export function missingRoles(progress: SynergyProgress): PlayerRole[] {
+  return progress.recipe.requiredRoles.filter((role) => !progress.matchedRoles.includes(role))
+}
+
+export interface SynergyProjection {
+  recipe: SynergyRecipe
+  from: SynergyStage
+  to: SynergyStage
+  /** True when the change is an improvement rather than a regression. */
+  improves: boolean
+}
+
+/**
+ * What would happen to the team's recipes if `incoming` were fielded in place
+ * of `outgoing`. The market needs this: a signing sits on the bench and changes
+ * nothing until it is swapped into the XI, which is invisible in the UI
+ * otherwise. Pure, so it is testable and safe to call during render.
+ */
+export function projectSynergies(starters: Player[], incoming: Player, outgoing?: Player): SynergyProjection[] {
+  const projected = outgoing
+    ? starters.map((player) => player.id === outgoing.id ? incoming : player)
+    : [...starters, incoming]
+  const before = evaluateSynergies(starters)
+  const after = evaluateSynergies(projected)
+  const rank: Record<SynergyStage, number> = { Dormant: 0, Emerging: 1, Activated: 2 }
+
+  return before
+    .map((entry, index) => ({
+      recipe: entry.recipe,
+      from: entry.stage,
+      to: after[index].stage,
+      improves: rank[after[index].stage] > rank[entry.stage],
+    }))
+    .filter((entry) => entry.from !== entry.to)
 }

@@ -263,3 +263,93 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--lime); outline-
   .pitch-frame { min-height: 470px; }.pitch-players { right: 7px; left: 7px; }.pitch-card { width: 65px; gap: 2px; }.pitch-card .player-portrait { width: 20px; height: 24px; }.pitch-card .player-card-name { font-size: 6px; }.pitch-card .player-card-meta span { display: none; }.pitch-row-0 { padding: 0 4%; }.pitch-row-3 { padding: 0 29%; }
   .market-strip > span:first-child { max-width: 150px; }.market-footer { flex-wrap: wrap; }.matchday-modal { padding: 23px 17px; }
 }
+
+/* ---------- Phase 2.4 UI: progressive disclosure, chemistry legibility ---------- */
+
+/* Inspector: layer tabs. Layer 1 is always the landing view. */
+.inspector-summary { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.75rem 0 0; }
+.summary-chip {
+  font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 0.22rem 0.5rem; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14); color: var(--muted);
+}
+.summary-chip.summary-growth { border-color: rgba(193, 232, 128, .42); color: var(--lime); }
+
+.inspector-layers {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.25rem;
+  margin-top: 0.9rem; padding: 0.22rem;
+  background: rgba(0, 0, 0, 0.28); border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.layer-tab {
+  appearance: none; background: transparent; border: 0; cursor: pointer;
+  font: inherit; font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--muted); padding: 0.4rem 0.3rem; border-radius: 6px;
+  transition: background 140ms ease, color 140ms ease;
+}
+.layer-tab:hover { color: var(--cream); }
+.layer-tab-active {
+  background: rgba(193, 232, 128, .16); color: var(--lime); font-weight: 600;
+  box-shadow: inset 0 0 0 1px rgba(193, 232, 128, .34);
+}
+.layer-tab:focus-visible { outline: 2px solid var(--lime); outline-offset: 1px; }
+.layer-hint { margin: 0; font-size: 0.8rem; line-height: 1.5; color: var(--muted); }
+.layer-hint strong { color: var(--cream); font-weight: 600; }
+.trait-chip-empty { opacity: 0.55; }
+
+/* Synergy panel: name the role that is missing. */
+.synergy-missing {
+  margin: 0.4rem 0 0; font-size: 0.74rem; line-height: 1.4; color: var(--muted);
+}
+.synergy-missing strong { color: var(--cream); font-weight: 600; }
+.synergy-one-away { color: var(--lime); }
+.synergy-one-away strong { color: var(--lime); }
+
+/* Market: what a signing would unlock. */
+.offer-chem {
+  /* margin-top:auto pushes the price row and button to a common baseline, so
+     cards with and without a chemistry hint still line up across the board. */
+  display: block; width: 100%; margin: 0.5rem 0 0; padding: 0.4rem 0.5rem;
+  border-radius: 6px; font-size: 0.72rem; line-height: 1.35;
+  border: 1px solid rgba(255, 255, 255, 0.08); background: rgba(0, 0, 0, 0.22);
+}
+.offer-chem strong { display: block; font-weight: 600; }
+.offer-chem em { display: block; font-style: normal; }
+.offer-chem small { display: block; margin-top: 0.15rem; opacity: 0.6; font-size: 0.66rem; }
+.offer-chem-complete { border-color: rgba(193, 232, 128, .45); background: rgba(193, 232, 128, .1); color: var(--lime); }
+.offer-chem-advance { border-color: rgba(255, 255, 255, 0.16); color: var(--cream); }
+.offer-chem-none { color: var(--muted); opacity: 0.6; }
+.offer-card .offer-chem { margin-top: auto; }
+.offer-card .offer-bottom { margin-top: 0.75rem; }
+
+/* Match report: route to goal. */
+.route-to-goal { margin: 1.25rem 0 0; padding: 0.9rem 1rem; border: 1px solid var(--panel-border); border-radius: 10px; background: rgba(0, 0, 0, 0.2); }
+.route-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.route-legend { font-size: 0.66rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); display: inline-flex; align-items: center; gap: 0.35rem; }
+.route-legend i { width: 0.7rem; height: 0.55rem; border-radius: 2px; display: inline-block; }
+.route-legend-chance { background: rgba(255, 255, 255, 0.22); }
+.route-legend-goal { background: var(--lime); }
+.route-names {
+  display: grid; grid-template-columns: 1fr minmax(8.5rem, auto) 1fr; gap: 0.75rem;
+  margin-top: 0.7rem; font-size: 0.74rem; letter-spacing: 0.04em; color: var(--soft);
+}
+/* Centre each name over the half it labels, matching the bar rows below. */
+.route-names span:first-child, .route-names span:last-child { text-align: center; }
+.route-grid { display: flex; flex-direction: column; gap: 0.35rem; margin-top: 0.4rem; }
+.route-row { display: grid; grid-template-columns: 1fr minmax(8.5rem, auto) 1fr; align-items: center; gap: 0.75rem; }
+.route-label { text-align: center; font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+.route-bar { display: flex; align-items: center; gap: 0.4rem; height: 1.1rem; }
+.route-bar-home { flex-direction: row-reverse; }
+.route-fill { position: relative; height: 0.62rem; border-radius: 3px; background: rgba(255, 255, 255, 0.2); min-width: 2px; transition: width 220ms ease; }
+.route-bar-home .route-fill { border-radius: 3px; }
+.route-goals { position: absolute; top: 0; bottom: 0; left: 0; background: var(--lime); border-radius: 3px; }
+.route-bar-home .route-goals { left: auto; right: 0; }
+.route-bar small { font-size: 0.68rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 720px) {
+  .route-row { grid-template-columns: 1fr; gap: 0.1rem; }
+  .route-label { text-align: left; }
+  .route-bar-home { flex-direction: row; }
+  .route-bar-home .route-goals { left: 0; right: auto; }
+  .route-names { display: none; }
+}

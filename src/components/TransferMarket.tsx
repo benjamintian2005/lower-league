@@ -1,4 +1,6 @@
+import type { Player } from '../types/game'
 import type { SeasonClub, TransferMarketState } from '../game/domain'
+import { projectSynergies } from '../game/synergies'
 import PlayerPortrait from './PlayerPortrait'
 
 interface TransferMarketProps {
@@ -8,6 +10,8 @@ interface TransferMarketProps {
   rerollLimit: number
   rerollCost: number
   saleValues: Record<string, number>
+  /** The current starting XI, so each offer can show what it would unlock. */
+  starters: Player[]
   notice?: string
   onBuy: (playerId: string) => void
   onSell: (playerId: string) => void
@@ -15,7 +19,28 @@ interface TransferMarketProps {
   onClose: () => void
 }
 
-export default function TransferMarket({ market, club, openBenchSlots, rerollLimit, rerollCost, saleValues, notice, onBuy, onSell, onReroll, onClose }: TransferMarketProps) {
+/**
+ * What this signing would do to the team's recipes if it were fielded. A
+ * signing lands on the bench and changes nothing until it is swapped into the
+ * XI, so the copy has to say "if you field them" rather than promise a change.
+ */
+function ChemistryHint({ starters, player }: { starters: Player[]; player: Player }) {
+  const projections = projectSynergies(starters, player).filter((entry) => entry.improves)
+  if (projections.length === 0) return <span className="offer-chem offer-chem-none">No recipe change</span>
+
+  const completed = projections.filter((entry) => entry.to === 'Activated')
+  const advanced = projections.filter((entry) => entry.to !== 'Activated')
+
+  return (
+    <span className={`offer-chem ${completed.length > 0 ? 'offer-chem-complete' : 'offer-chem-advance'}`}>
+      {completed.length > 0 && <strong>Completes {completed.map((entry) => entry.recipe.name).join(' + ')}</strong>}
+      {advanced.length > 0 && <em>Advances {advanced.map((entry) => entry.recipe.name).join(' + ')}</em>}
+      <small>if you field them</small>
+    </span>
+  )
+}
+
+export default function TransferMarket({ market, club, openBenchSlots, rerollLimit, rerollCost, saleValues, starters, notice, onBuy, onSell, onReroll, onClose }: TransferMarketProps) {
   const windowName = market.kind === 'season-start' ? 'SEASON START' : 'MIDSEASON'
   return (
     <div className="overlay-backdrop" role="presentation">
@@ -38,6 +63,7 @@ export default function TransferMarket({ market, club, openBenchSlots, rerollLim
                 <h3>{player.name}</h3>
                 <span className="offer-position">{player.position}{player.secondaryPosition ? ` / ${player.secondaryPosition}` : ''} <span>·</span> AGE {player.age}</span>
                 <span className="offer-role">{player.role}</span>
+                <ChemistryHint starters={starters} player={player} />
                 <div className="offer-bottom"><span><strong>{player.overall}</strong><small> OVR</small></span><span className="offer-price">£{offer.price}k</span></div>
                 <button className="button button-buy" type="button" onClick={() => onBuy(player.id)} disabled={!canBuy} aria-label={`Sign ${player.name} for £${offer.price}k`}>
                   {openBenchSlots === 0 ? 'SQUAD FULL' : club.funds < offer.price ? 'NOT ENOUGH FUNDS' : 'SIGN PLAYER'}

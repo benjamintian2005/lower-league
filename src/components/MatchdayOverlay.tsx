@@ -1,5 +1,5 @@
 import type { CampaignReport } from '../game/campaign'
-import type { MatchFactor, SeasonClub } from '../game/domain'
+import type { ChannelOutcome, MatchChannel, MatchFactor, SeasonClub, TeamMatchBreakdown } from '../game/domain'
 
 interface MatchdayOverlayProps {
   report: CampaignReport
@@ -7,8 +7,61 @@ interface MatchdayOverlayProps {
   onClose: () => void
 }
 
+const CHANNEL_NAME: Record<MatchChannel, string> = {
+  transition: 'On the counter',
+  'build-up': 'Patient build-up',
+  wide: 'Down the flanks',
+  central: 'Through the middle',
+  direct: 'Direct to the forwards',
+}
+
 function FactorList({ factors }: { factors: MatchFactor[] }) {
-  return <ul className="match-factor-list">{factors.map((factor) => <li key={factor.kind}><strong>{factor.label}</strong><span>{factor.explanation}</span></li>)}</ul>
+  // The route to goal is rendered as a chart above, so it is dropped here to
+  // avoid saying the same thing twice in two formats.
+  return (
+    <ul className="match-factor-list">
+      {factors.filter((factor) => factor.kind !== 'channels').map((factor) => (
+        <li key={factor.kind}><strong>{factor.label}</strong><span>{factor.explanation}</span></li>
+      ))}
+    </ul>
+  )
+}
+
+/**
+ * Where each side actually tried to score, and where it worked. This is the
+ * first view that answers "why did we lose" in football terms rather than with
+ * component totals, which is the whole point of the Phase 2.3 channel model.
+ */
+function RouteToGoal({ home, away, homeName, awayName }: { home: TeamMatchBreakdown; away: TeamMatchBreakdown; homeName: string; awayName: string }) {
+  if (home.channels.length === 0) return null
+  const peak = Math.max(...home.channels.map((entry) => entry.chances), ...away.channels.map((entry) => entry.chances), 1)
+  const bar = (entry: ChannelOutcome, side: 'home' | 'away') => (
+    <div className={`route-bar route-bar-${side}`} key={`${side}-${entry.channel}`}>
+      <span className="route-fill" style={{ width: `${(entry.chances / peak) * 100}%` }} aria-hidden="true">
+        {entry.goals > 0 && <i className="route-goals" style={{ width: `${(entry.goals / Math.max(entry.chances, 1)) * 100}%` }} />}
+      </span>
+      <small>{entry.chances}{entry.goals > 0 ? ` · ${entry.goals}⚽` : ''}</small>
+    </div>
+  )
+
+  return (
+    <section className="route-to-goal" aria-label="Where each side created chances">
+      <div className="route-heading">
+        <span className="eyebrow">ROUTE TO GOAL</span>
+        <span className="route-legend"><i className="route-legend-chance" /> chances <i className="route-legend-goal" /> scored</span>
+      </div>
+      <div className="route-names"><span>{homeName}</span><span /><span>{awayName}</span></div>
+      <div className="route-grid">
+        {home.channels.map((entry, index) => (
+          <div className="route-row" key={entry.channel}>
+            {bar(entry, 'home')}
+            <span className="route-label">{CHANNEL_NAME[entry.channel]}</span>
+            {bar(away.channels[index], 'away')}
+          </div>
+        ))}
+      </div>
+    </section>
+  )
 }
 
 export default function MatchdayOverlay({ report, clubs, onClose }: MatchdayOverlayProps) {
@@ -43,7 +96,8 @@ export default function MatchdayOverlay({ report, clubs, onClose }: MatchdayOver
               <em>{playerOutcome}{ownResult.penaltyWinnerClubId ? ` · ${clubs[ownResult.penaltyWinnerClubId]?.name} win on penalties` : ''}</em>
             </div>
             {report.playerReward && <div className="match-reward"><span>CLUB MATCH REWARD</span><strong>+£{report.playerReward.amount}k</strong><small>Credited immediately · {report.playerReward.outcome}</small></div>}
-            <details className="match-explanation" open>
+            <RouteToGoal home={ownResult.homeBreakdown} away={ownResult.awayBreakdown} homeName={homeName} awayName={awayName} />
+            <details className="match-explanation">
               <summary>WHY THE MATCH PLAYED OUT THIS WAY</summary>
               <div className="match-explanation-columns"><div><strong>{homeName}</strong><FactorList factors={ownResult.homeBreakdown.factors} /></div><div><strong>{awayName}</strong><FactorList factors={ownResult.awayBreakdown.factors} /></div></div>
             </details>

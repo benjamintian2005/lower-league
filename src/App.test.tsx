@@ -11,7 +11,22 @@ describe('Lower League Division 10 campaign screen', () => {
 
     expect(screen.getByRole('heading', { name: 'Ravi Dyer' })).toBeInTheDocument()
     expect(screen.getAllByText('Deep-Lying Playmaker').length).toBeGreaterThan(0)
+
+    // The inspector discloses progressively: layer 1 is who they are, traits
+    // and attributes are a deliberate second and third click.
+    expect(screen.queryByText('Tempo setter')).not.toBeInTheDocument()
+    expect(screen.queryByText('PACE')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Identity' }))
     expect(screen.getByText('Tempo setter')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Attributes' }))
+    expect(screen.getByText('PACE')).toBeInTheDocument()
+    expect(screen.queryByText('Tempo setter')).not.toBeInTheDocument()
+
+    // Selecting another player returns to the scannable layer.
+    fireEvent.click(screen.getByRole('button', { name: /inspect milo arendt/i }))
+    expect(screen.queryByText('PACE')).not.toBeInTheDocument()
   })
 
   it('rerolls, buys, and sells a bench player while updating club finances', () => {

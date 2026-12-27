@@ -53,6 +53,7 @@ export default function App() {
 
   const club = findPlayerClub(season)!
   const startingPlayers = useMemo(() => club.squad.lineup.map((slot) => club.roster[slot.playerId]).filter(Boolean), [club])
+  const benchPlayers = useMemo(() => club.squad.benchPlayerIds.map((playerId) => club.roster[playerId]).filter(Boolean), [club])
   const inspectedPlayer = club.roster[inspectedPlayerId] ?? startingPlayers[0]
   const usedBenchSlots = club.squad.benchPlayerIds.length
   const openBenchSlots = 3 - usedBenchSlots
@@ -185,7 +186,7 @@ export default function App() {
               <div className="manager-meta"><div><small>PREFERRED SHAPE</small><strong>5 — 3 — 2</strong></div><div><small>SPECIALTY</small><strong>{managerRecipe?.name ?? 'Flexible'} <span>↗</span></strong></div></div>
               <p className="manager-note">Amplifies {managerRecipe?.name ?? 'the combinations you build'}. The right player can shine under any coach.</p>
             </section>
-            <SynergyTracker players={startingPlayers} />
+            <SynergyTracker players={startingPlayers} bench={benchPlayers} />
           </aside>
 
           <div className="center-column">
@@ -216,7 +217,7 @@ export default function App() {
       </main>
 
       <div className="background-grid" aria-hidden="true" />
-      {market && !report && <TransferMarket market={market} club={club} openBenchSlots={openBenchSlots} rerollLimit={MARKET_CONFIG.rerollLimit} rerollCost={MARKET_CONFIG.rerollCost} saleValues={saleValues} notice={marketNotice} onBuy={buyPlayer} onSell={sellPlayer} onReroll={rerollMarket} onClose={closeMarket} />}
+      {market && !report && <TransferMarket market={market} club={club} openBenchSlots={openBenchSlots} rerollLimit={MARKET_CONFIG.rerollLimit} rerollCost={MARKET_CONFIG.rerollCost} saleValues={saleValues} starters={startingPlayers} notice={marketNotice} onBuy={buyPlayer} onSell={sellPlayer} onReroll={rerollMarket} onClose={closeMarket} />}
       {report && <MatchdayOverlay report={report} clubs={season.clubs} onClose={closeReport} />}
     </div>
   )

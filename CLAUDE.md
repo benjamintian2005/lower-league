@@ -34,7 +34,7 @@ authoritative for **why**. When they disagree, trust the code and say so.
 
 ```bash
 git status && git log --oneline -5
-npm test                  # expect: 56 passed (13 files)
+npm test                  # expect: 62 passed (14 files)
 npm run build             # tsc -b && vite build
 npm run simulate:baseline  # Phase 2.1 engine baseline
 npm run simulate:strategic # Phase 2.2 strategy experiments
@@ -72,6 +72,14 @@ What that bought:
   meaningful is a playtest question nobody has answered.
 - **Youth investment is inert.** Still no aging or development. The
   `youth-investment` policy row measures nothing — do not cite it.
+
+**UI (2.3b):** market offers state which recipes a signing would complete *if
+fielded* — bench players do not count for chemistry, which was an invisible
+trap; the chemistry panel names the missing role; the inspector discloses in
+three layers; the match report leads with a route-to-goal chart. Use
+`projectSynergies` in `src/game/synergies.ts` for any further "what would this
+signing do" UI — it is pure and tested. **The mobile layout is written but has
+never been rendered — verify before trusting it.**
 
 Also still open: Elite rarity has no candidates; the role vocabulary does not
 match handoff §5.6; the inspector shows all three layers at once; no duplicates

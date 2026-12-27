@@ -38,6 +38,16 @@ does not change win rate (it changes the route to goal instead), and youth
 investment is still inert. See `docs/decisions/006` and the Phase 2.3 sections
 of `STRATEGIC_VALIDATION.md` and `SIMULATION_BASELINE.md`.
 
+## 2.3b Chemistry legibility — implemented
+
+Phase 2.3 made composition mechanically meaningful without making it visible.
+Market offers now state which recipes a signing would complete if fielded, the
+chemistry panel names the missing role and points at a bench player who fills
+it, the inspector discloses in three layers as handoff 5.3 specifies, and the
+match report leads with a route-to-goal chart instead of eight rows of component
+totals. No game rules changed. See `docs/decisions/007`. The mobile layout is
+written but unverified.
+
 ## 2.4 Player development and aging — proposed
 
 The last of the twelve known weaknesses that blocks a whole design principle
