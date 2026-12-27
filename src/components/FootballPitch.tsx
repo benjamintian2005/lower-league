@@ -1,4 +1,5 @@
 import type { LineupSlot, Player } from '../types/game'
+import { FIVE_THREE_TWO } from '../game/formations'
 import PlayerCard from './PlayerCard'
 
 interface FootballPitchProps {
@@ -38,14 +39,17 @@ export default function FootballPitch({ lineup, players, selectedBenchPlayerId, 
             <div className={`pitch-row pitch-row-${rowIndex}`} key={rowIndex}>
               {row.map((slotId) => {
                 const slot = slotMap.get(slotId)!
+                const formationSlot = FIVE_THREE_TWO.slots.find((candidate) => candidate.id === slot.id)!
                 const player = players[slot.playerId]
                 return (
                   <div className="pitch-player" key={slot.id}>
-                    <span className="position-label">{slot.position}</span>
+                    <span className="position-label">{formationSlot.label}</span>
                     <PlayerCard
                       player={player}
                       fitPlayer={selectedBenchPlayerId ? players[selectedBenchPlayerId] : undefined}
                       slotPosition={slot.position}
+                      slotCompatiblePositions={formationSlot.naturalPositions}
+                      slotLabel={formationSlot.label}
                       selected={inspectedPlayerId === player.id}
                       swapTarget={Boolean(selectedBenchPlayerId)}
                       onClick={() => onSelectSlot(slot)}

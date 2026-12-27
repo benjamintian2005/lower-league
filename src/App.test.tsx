@@ -2,44 +2,55 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import App from './App'
 
-describe('Lower League squad screen', () => {
-  it('inspects a starter and shows the player details', () => {
+describe('Lower League Division 10 campaign screen', () => {
+  it('keeps the squad screen behind the contextual season-start market and inspects players', () => {
     render(<App />)
 
+    expect(screen.getByRole('dialog', { name: 'The market' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /inspect ravi dyer/i }))
 
     expect(screen.getByRole('heading', { name: 'Ravi Dyer' })).toBeInTheDocument()
-    expect(screen.getByText('Deep-Lying Playmaker')).toBeInTheDocument()
+    expect(screen.getAllByText('Deep-Lying Playmaker').length).toBeGreaterThan(0)
     expect(screen.getByText('Tempo setter')).toBeInTheDocument()
   })
 
-  it('purchases a market player, updates funds, and lets the player enter the starting XI', () => {
+  it('rerolls, buys, and sells a bench player while updating club finances', () => {
     render(<App />)
-
-    fireEvent.click(screen.getByRole('button', { name: /transfer window/i }))
     const market = screen.getByRole('dialog', { name: 'The market' })
-    fireEvent.click(within(market).getByRole('button', { name: /sign selma ríos for/i }))
+    expect(within(market).getAllByRole('button', { name: /^Sign .+ for £\d+k$/ })).toHaveLength(4)
 
-    expect(screen.getByLabelText('£30k available')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Selma Ríos' })).toBeInTheDocument()
+    fireEvent.click(within(market).getByRole('button', { name: /reroll · £3k/i }))
+    expect(within(market).getByText('1 / 2')).toBeInTheDocument()
+    expect(screen.getByLabelText('£45k available')).toBeInTheDocument()
+
+    const signButton = within(market).getAllByRole('button', { name: /^Sign .+ for £\d+k$/ })[0]
+    const offer = signButton.getAttribute('aria-label')!.match(/^Sign (.+) for £(\d+)k$/)!
+    const [, playerName, priceText] = offer
+    const price = Number(priceText)
+    fireEvent.click(signButton)
+
     expect(screen.getByRole('heading', { name: /substitutes/i })).toHaveTextContent('1 / 3')
+    expect(screen.getByLabelText(`£${45 - price}k available`)).toBeInTheDocument()
+    fireEvent.click(within(market).getByRole('button', { name: new RegExp(`Sell bench player ${playerName} for`) }))
 
-    fireEvent.click(within(market).getByRole('button', { name: /close transfer market/i }))
-    fireEvent.click(screen.getByRole('button', { name: /select bench player selma ríos to swap/i }))
-    fireEvent.click(screen.getByRole('button', { name: /swap idris koné out for selected substitute/i }))
-
-    expect(screen.getByRole('button', { name: /inspect selma ríos, 74 overall, lw, age 19/i })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: /substitutes/i })).toHaveTextContent('1 / 3')
-    const synergyPanel = screen.getByRole('heading', { name: 'Team chemistry' }).closest('section')
-    expect(synergyPanel).toHaveTextContent('4 ACTIVE')
+    expect(screen.getByRole('heading', { name: /substitutes/i })).toHaveTextContent('0 / 3')
+    expect(screen.getByLabelText(`£${45 - price + Math.floor(price / 2)}k available`)).toBeInTheDocument()
   })
 
-  it('opens the next game phase without simulating a match', () => {
+  it('simulates both matchday fixtures, awards the club reward, and opens the midseason market', () => {
     render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: /close window & continue/i }))
+    expect(screen.queryByRole('dialog', { name: 'The market' })).not.toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: /proceed to matchday/i }))
+    fireEvent.click(screen.getByRole('button', { name: /simulate matchday 1/i }))
+    const report = screen.getByRole('dialog', { name: /matchday 1 complete/i })
+    expect(within(report).getByLabelText(/lower league fc \d+, .+ \d+/i)).toBeInTheDocument()
+    expect(within(report).getByLabelText('Other fixture results')).toBeInTheDocument()
+    expect(within(report).getByText('CLUB MATCH REWARD')).toBeInTheDocument()
+    expect(within(report).getByText('WHY THE MATCH PLAYED OUT THIS WAY')).toBeInTheDocument()
 
-    expect(screen.getByRole('dialog', { name: "Squad's ready." })).toBeInTheDocument()
-    expect(screen.getByText(/match resolution comes later/i)).toBeInTheDocument()
+    fireEvent.click(within(report).getByRole('button', { name: /open midseason window/i }))
+    const midseasonMarket = screen.getByRole('dialog', { name: 'The market' })
+    expect(within(midseasonMarket).getByText(/midseason/i)).toBeInTheDocument()
   })
 })

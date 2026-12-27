@@ -5,6 +5,8 @@ interface PlayerCardProps {
   player: Player
   fitPlayer?: Player
   slotPosition?: Position
+  slotCompatiblePositions?: Position[]
+  slotLabel?: string
   selected?: boolean
   swapTarget?: boolean
   onClick: () => void
@@ -12,10 +14,12 @@ interface PlayerCardProps {
   actionLabel?: string
 }
 
-export default function PlayerCard({ player, fitPlayer, slotPosition, selected = false, swapTarget = false, onClick, className = '', actionLabel: providedActionLabel }: PlayerCardProps) {
+export default function PlayerCard({ player, fitPlayer, slotPosition, slotCompatiblePositions, slotLabel, selected = false, swapTarget = false, onClick, className = '', actionLabel: providedActionLabel }: PlayerCardProps) {
   const candidate = fitPlayer ?? player
-  const fit = !slotPosition || candidate.position === slotPosition || candidate.secondaryPosition === slotPosition
-  const actionLabel = providedActionLabel ?? (swapTarget ? `Swap ${player.name} out for selected substitute${fit ? '' : `, out of position at ${slotPosition}`}` : `Inspect ${player.name}, ${player.overall} overall, ${player.position}, age ${player.age}`)
+  const fitPositions = slotCompatiblePositions ?? (slotPosition ? [slotPosition] : [])
+  const fit = fitPositions.length === 0 || fitPositions.includes(candidate.position) || Boolean(candidate.secondaryPosition && fitPositions.includes(candidate.secondaryPosition))
+  const displaySlot = slotLabel ?? slotPosition
+  const actionLabel = providedActionLabel ?? (swapTarget ? `Swap ${player.name} out for selected substitute${fit ? '' : `, out of position at ${displaySlot}`}` : `Inspect ${player.name}, ${player.overall} overall, ${player.position}, age ${player.age}`)
 
   return (
     <button
@@ -24,7 +28,7 @@ export default function PlayerCard({ player, fitPlayer, slotPosition, selected =
       onClick={onClick}
       aria-label={actionLabel}
       aria-pressed={selected}
-      title={slotPosition && !fit ? `Out of position at ${slotPosition}` : undefined}
+      title={displaySlot && !fit ? `Out of position at ${displaySlot}` : undefined}
     >
       <PlayerPortrait name={player.name} rarity={player.rarity} />
       <span className="player-card-info">
@@ -32,7 +36,7 @@ export default function PlayerCard({ player, fitPlayer, slotPosition, selected =
         <span className="player-card-meta"><b>{player.position}</b><span>AGE {player.age}</span></span>
       </span>
       <strong className="player-overall">{player.overall}</strong>
-      {!fit && <span className="fit-warning" aria-label={`Out of position at ${slotPosition}`}>!</span>}
+      {!fit && <span className="fit-warning" aria-label={`Out of position at ${displaySlot}`}>!</span>}
     </button>
   )
 }

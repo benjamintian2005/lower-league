@@ -10,18 +10,26 @@ Document vision, design principles, initial architecture, and open questions. Th
 
 The current slice builds a responsive browser experience around the one persistent squad-building home screen, keeping the pitch and squad central. Market and matchday appear as contextual phases. It includes a 5-3-2, player inspection, five mock role recipes with progressive activation, a local purchase and substitute swap flow, and a next-phase briefing. There is no full match simulation, save system, or backend. Validate whether players understand composition tradeoffs; content and numerical tuning remain provisional until playtested.
 
-## 2. Deterministic simulation slice — recommended next milestone
+## 2. Division 10 gameplay loop — Phase 2 slice implemented
 
-Define the smallest testable loop that can compare a squad composition and produce an explainable result. Establish domain types that keep roles, traits, and attributes distinct; configurable balance data; injected seeded randomness where randomness is needed; and focused tests. Keep UI out of the simulation package/module. Exercise a small role-based combination recipe with progressive activation, formation influence, and manager amplification that does not gate activation. Agree on the minimum match abstraction before coding it. Treat all numerical tuning as provisional.
+The approved Phase 2 slice is a complete three-matchday Division 10 season with two fixtures simulated per matchday, contextual markets before Matchday 1 and after Matchday 1, immediate player-club rewards, a compact league table, and promotion playoffs for tied leaders. All six milestones are implemented and covered by deterministic tests: domain types and seeded randomness, market lifecycle, fixtures/standings/promotion, explainable simulation, integration into the persistent squad screen, and full-season end-to-end verification. Balance values remain provisional.
 
-## 3. Campaign and market loop
+## 2.1 Simulation validation — Phase 2.1 implemented
 
-Add a compact division progression and contextual transfer phase, with reproducible market generation and clear promotion consequences. Avoid adding unrelated management systems.
+Correctness validation now rejects repeated/missing lineup slots and duplicate players, balances home assignments across seeded round robin schedules, samples rarity tiers independently of candidate counts, and derives displayed overall ratings from position-weighted attributes. A headless TypeScript harness reports seeded match and season distributions with configuration included. The first repeatable baseline covers 2,000 matches per comparison and 1,000 Division 10 seasons; see `SIMULATION_BASELINE.md`. No match, market, or reward coefficients were rebalanced.
 
-## 4. Development and breadth
+## 2.2 Strategic gameplay validation — experiment complete
 
-Explore player development, aging, manager adaptation, broader synergy combinations, and progression balance based on observed playtests.
+An experiment-only harness compared quality-matched 5-3-2, 4-3-3, and 4-2-3-1 lineups; toggled manager philosophy labels; isolated each of the five synergy recipes; and compared five seeded recruitment policies. Results and uncertainty are recorded in `STRATEGIC_VALIDATION.md`. Current manager philosophy has no match effect, synergy recipes add generic strength, and youth investment has no match value without development. The harness does not add these mechanics to the application.
 
-## 5. Presentation and iteration
+## 2.3 Match identity prototypes — proposed
+
+If approved, define a small deterministic match-situation vocabulary for philosophy experiments and explicit effect categories for synergy recipes. Keep formation validation in the experiment catalog while comparing multiple lineups. Decide whether player development is in scope before evaluating youth investment. This proposal does not authorize production gameplay or UI changes.
+
+## 3. Development and breadth
+
+Use the baseline and playtests to investigate market decision quality, young-player investment, distinct viable squad compositions, manager philosophy, and broader synergy combinations. Do not infer long-term development value until player development and season aging have an approved design.
+
+## 4. Presentation and iteration
 
 Improve visual polish, feedback, accessibility, and session pacing while maintaining legible consequences. Expand content only where it supports distinct viable team identities.
