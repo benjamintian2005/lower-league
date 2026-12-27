@@ -20,8 +20,8 @@ function result(fixture: Fixture, homeGoals: number, awayGoals: number, options:
     seed: `fixture/${fixture.id}`,
     homeGoals,
     awayGoals,
-    homeBreakdown: { clubId: fixture.homeClubId, attackStrength: 50, defenceStrength: 50, factors: [] },
-    awayBreakdown: { clubId: fixture.awayClubId, attackStrength: 50, defenceStrength: 50, factors: [] },
+    homeBreakdown: { clubId: fixture.homeClubId, attackStrength: 50, defenceStrength: 50, channels: [], factors: [] },
+    awayBreakdown: { clubId: fixture.awayClubId, attackStrength: 50, defenceStrength: 50, channels: [], factors: [] },
     promotionPlayoff: fixture.isPromotionPlayoff,
     ...options,
   }

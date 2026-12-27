@@ -34,7 +34,7 @@ describe('explainable seeded match simulation', () => {
     const second = simulate()
     expect(second).toEqual(first)
     expect(first.homeBreakdown.factors.map((entry) => entry.kind)).toEqual([
-      'attributes', 'position-fit', 'roles', 'traits', 'synergy', 'manager', 'randomness',
+      'attributes', 'position-fit', 'roles', 'traits', 'synergy', 'manager', 'randomness', 'channels',
     ])
     expect(first.homeBreakdown.attackStrength).toBeGreaterThan(0)
     expect(first.homeBreakdown.defenceStrength).toBeGreaterThan(0)
@@ -133,6 +133,62 @@ describe('explainable seeded match simulation', () => {
     const breakdown = simulate(secondaryFit).homeBreakdown
     expect(factor(breakdown.factors, 'position-fit').value).toBeLessThan(0)
     expect(breakdown.attackStrength).toBeGreaterThan(0)
+  })
+
+  it('splits the whole chance budget across the five channels', () => {
+    const { homeBreakdown } = simulate()
+    expect(homeBreakdown.channels.map((entry) => entry.channel)).toEqual(['transition', 'build-up', 'wide', 'central', 'direct'])
+    expect(homeBreakdown.channels.reduce((sum, entry) => sum + entry.chances, 0)).toBe(MATCH_CONFIG.chanceEventsPerSide)
+    expect(homeBreakdown.channels.reduce((sum, entry) => sum + entry.goals, 0)).toBe(simulate().homeGoals)
+    expect(homeBreakdown.channels.every((entry) => entry.goals <= entry.chances)).toBe(true)
+  })
+
+  it('lets manager philosophy change the result, which it could not before Phase 2.3', () => {
+    const counter = club('player')
+    counter.manager = { ...counter.manager, philosophy: 'Counterattack' }
+    const possession = club('player')
+    possession.manager = { ...possession.manager, philosophy: 'Possession' }
+
+    const counterChannels = simulate(counter).homeBreakdown.channels
+    const possessionChannels = simulate(possession).homeBreakdown.channels
+    const share = (channels: typeof counterChannels, channel: string) => channels.find((entry) => entry.channel === channel)!.chances
+
+    expect(share(counterChannels, 'transition')).toBeGreaterThan(share(possessionChannels, 'transition'))
+    expect(share(possessionChannels, 'build-up')).toBeGreaterThan(share(counterChannels, 'build-up'))
+  })
+
+  it('lets philosophy change what the side resists, not only what it creates', () => {
+    const counter = club('rival')
+    counter.manager = { ...counter.manager, philosophy: 'Counterattack' }
+    const gegen = club('rival')
+    gegen.manager = { ...gegen.manager, philosophy: 'Gegenpress' }
+
+    const vsCounter = simulate(club('player'), counter).homeBreakdown.channels
+    const vsGegen = simulate(club('player'), gegen).homeBreakdown.channels
+    const resistance = (channels: typeof vsCounter, channel: string) => channels.find((entry) => entry.channel === channel)!.resistanceFaced
+
+    // A low block denies the middle; a press denies the first pass.
+    expect(resistance(vsCounter, 'central')).toBeGreaterThan(resistance(vsGegen, 'central'))
+    expect(resistance(vsGegen, 'build-up')).toBeGreaterThan(resistance(vsCounter, 'build-up'))
+  })
+
+  it('gives a recipe a channel signature rather than a flat strength bonus', () => {
+    const base = club('player')
+    // Completing Direct Outlet needs a Channel Runner alongside the Target
+    // Forward and Pressing Forward the XI already fields.
+    const directOutlet = club('player')
+    directOutlet.roster = { ...directOutlet.roster, 'luca-vale': { ...directOutlet.roster['luca-vale'], role: 'Channel Runner' } }
+
+    const baseChances = simulate(base).homeBreakdown.channels.find((entry) => entry.channel === 'direct')!.chances
+    const recipeChances = simulate(directOutlet).homeBreakdown.channels.find((entry) => entry.channel === 'direct')!.chances
+    expect(recipeChances).toBeGreaterThan(baseChances)
+  })
+
+  it('explains the result in football terms rather than component totals alone', () => {
+    const result = simulate()
+    const channels = factor(result.homeBreakdown.factors, 'channels')
+    expect(channels.explanation).toMatch(/out of \d+ chances/)
+    expect(channels.explanation).toMatch(result.homeGoals === 0 ? /None were converted/ : /scored (in transition|through build-up|from wide areas|through the middle|direct to the forwards)/)
   })
 
   it('resolves tied promotion playoff matches with a seeded shootout', () => {

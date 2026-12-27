@@ -9,8 +9,8 @@ function fixture(id: string, homeClubId: string, awayClubId: string): Fixture {
 function result(entry: Fixture, homeGoals: number, awayGoals: number): MatchResult {
   return {
     fixtureId: entry.id, seed: entry.id, homeGoals, awayGoals, promotionPlayoff: false,
-    homeBreakdown: { clubId: entry.homeClubId, attackStrength: 0, defenceStrength: 0, factors: [] },
-    awayBreakdown: { clubId: entry.awayClubId, attackStrength: 0, defenceStrength: 0, factors: [] },
+    homeBreakdown: { clubId: entry.homeClubId, attackStrength: 0, defenceStrength: 0, channels: [], factors: [] },
+    awayBreakdown: { clubId: entry.awayClubId, attackStrength: 0, defenceStrength: 0, channels: [], factors: [] },
   }
 }
 

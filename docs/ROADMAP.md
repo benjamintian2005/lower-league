@@ -22,20 +22,29 @@ Correctness validation now rejects repeated/missing lineup slots and duplicate p
 
 An experiment-only harness compared quality-matched 5-3-2, 4-3-3, and 4-2-3-1 lineups; toggled manager philosophy labels; isolated each of the five synergy recipes; and compared five seeded recruitment policies. Results and uncertainty are recorded in `STRATEGIC_VALIDATION.md`. Current manager philosophy has no match effect, synergy recipes add generic strength, and youth investment has no match value without development. The harness does not add these mechanics to the application.
 
-## 2.3 Match identity prototypes — proposed
+## 2.3 Match identity prototypes — implemented
 
-Specified in `docs/decisions/006-match-engine-situational-channels.md`, pending
-approval. Replace the single undifferentiated chance pool in `match.ts` with a
-small set of named chance-creation channels — transition, build-up, wide,
-central, direct — so that synergy recipes weight channels instead of totals,
-manager philosophy becomes a value the engine actually reads, and formation
-shape has a mechanical consequence. Verification on 2026-12-26 added two
-requirements: recipe size must become a deliberate choice (four of five recipes
-need only two roles, so the starting XI already begins with three Activated),
-and a decision is needed on whether recipes consult formation slot as well as
-role. Keep formation validation in the experiment catalog. Decide whether player
-development is in scope before evaluating youth investment. This proposal does
-not authorize production gameplay or UI changes.
+Implemented. `match.ts` no longer collapses a team into two scalars: it computes
+a per-channel attack rating and resistance across five football situations —
+transition, build-up, wide, central, direct — allocates the chance budget across
+them, and resolves each against the opponent's resistance in that channel.
+Manager philosophy is read by the engine for the first time; every synergy
+recipe leads a different channel; each shipped manager's philosophy is a real
+configured entry, so Division 10 opponents now create and deny different things.
+Recipes grew from two roles to three, so the starting XI activates one recipe
+rather than three and a Channel Runner is a genuine find. Scoring rate held
+within the Phase 2.1 distribution. Two honest negative results: formation still
+does not change win rate (it changes the route to goal instead), and youth
+investment is still inert. See `docs/decisions/006` and the Phase 2.3 sections
+of `STRATEGIC_VALIDATION.md` and `SIMULATION_BASELINE.md`.
+
+## 2.4 Player development and aging — proposed
+
+The last of the twelve known weaknesses that blocks a whole design principle
+(5, long-term investment), and the reason one recruitment policy still cannot be
+evaluated. Needs a seasonal development roll whose likelihood rises with minutes
+and potential and falls with age, plus decline after peak. Probabilistic, not a
+linear minutes-to-rating rule. Nothing here is approved yet.
 
 
 ## 3. Development and breadth

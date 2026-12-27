@@ -92,3 +92,37 @@ The prior authored overalls did not match the shared position-weighted attribute
 - The current formation catalog has only 5-3-2, so composition diversity and dominant strategies cannot yet be compared.
 - Player age and potential do not influence this engine. Long-term investment value cannot be measured until player development and aging rules are designed.
 - Manager philosophy is descriptive; only specialty synergy and preferred formation affect current match breakdowns.
+
+
+---
+
+# Phase 2.3 re-baseline — 2026-12-26
+
+The channel-based match engine changes the random stream, so Phase 2.1 figures
+are not reproducible against the current code. They are kept above as the
+historical record. Reproduce the current numbers with `npm run simulate:baseline`.
+
+Acceptance criterion 5 of `decisions/006` required the scoring rate to stay
+within the existing distribution. It did.
+
+| Measure | Phase 2.1 | Phase 2.3 | Change |
+| --- | ---: | ---: | ---: |
+| Baseline win rate | 41.45% | 39.45% | -2.00 points |
+| Average goals for | 1.1485 | 1.1705 | +0.0220 |
+| Average goals against | 0.9345 | 1.0305 | +0.0960 |
+| Promotion rate over 1,000 seasons | 24.20% | 25.50% | +1.30 points |
+
+The chance budget moved from 8 per side to 20, with every probability divided
+by the same factor of 2.5, so expected goals are unchanged by construction
+(8 x 0.12 = 20 x 0.048). The reason for the change is resolution, not balance:
+five channels cannot be meaningfully split across eight chances, and the shares
+quantised to eighths so channels tied constantly.
+
+The small drift that remains comes from the engine now resolving each chance
+against channel-specific resistance rather than one team-wide defence number,
+and from the opponents' philosophies now having a defensive effect.
+
+**The starting squad's chemistry changed deliberately.** Recipes grew from two
+roles to three, so the default XI now activates one recipe instead of three.
+Comparisons of synergy factors across the 2.1 and 2.3 baselines are not
+like-for-like.

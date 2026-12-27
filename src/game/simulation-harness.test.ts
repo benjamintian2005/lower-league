@@ -32,12 +32,17 @@ describe('headless seeded simulation harness', () => {
     }
     const options = { seed: 'synergy-stage-comparison', iterations: 96, matchConfig: neutralAdjustments }
     const incomplete = runMatchExperiment(options)
+    // Phase 2.3 recipes take three roles. The starting XI is missing a Channel
+    // Runner and a Box-to-Box, so completing both finishes Transition Attack
+    // (Anchor + Box-to-Box + Channel Runner) and Direct Outlet (Target Forward
+    // + Pressing Forward + Channel Runner). Luca Vale and Jonas Pike are the
+    // two starters whose roles no recipe depends on.
     const completed = runMatchExperiment({
       ...options,
-      homeAdjustment: { roleOverrides: { 'emil-novak': 'Channel Runner' } },
+      homeAdjustment: { roleOverrides: { 'luca-vale': 'Channel Runner', 'jonas-pike': 'Box-to-Box' } },
     })
 
-    expect(incomplete.synergyStagesByRecipe['transition-attack'].Emerging).toBe(options.iterations)
+    expect(incomplete.synergyStagesByRecipe['transition-attack'].Dormant).toBe(options.iterations)
     expect(incomplete.synergyStagesByRecipe['direct-outlet'].Emerging).toBe(options.iterations)
     expect(completed.synergyStagesByRecipe['transition-attack'].Activated).toBe(options.iterations)
     expect(completed.synergyStagesByRecipe['direct-outlet'].Activated).toBe(options.iterations)

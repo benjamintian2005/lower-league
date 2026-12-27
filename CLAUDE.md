@@ -22,7 +22,8 @@ unless a playtest demonstrates one is necessary.
    for **product intent**; *not* authority to overwrite newer repo decisions.
 2. `AGENTS.md` — engineering and completion rules. Follow these.
 3. `docs/DESIGN_PRINCIPLES.md` — the project constitution.
-4. `docs/decisions/` — the decision log. `006` is the current assessment.
+4. `docs/decisions/` — the decision log. `006` is the Phase 2.3 record:
+   the diagnosis, the acceptance criteria, and what actually came out.
 5. `docs/STRATEGIC_VALIDATION.md` + `docs/SIMULATION_BASELINE.md` — what the
    simulations actually measured.
 
@@ -33,7 +34,7 @@ authoritative for **why**. When they disagree, trust the code and say so.
 
 ```bash
 git status && git log --oneline -5
-npm test                  # expect: 51 passed (13 files)
+npm test                  # expect: 56 passed (13 files)
 npm run build             # tsc -b && vite build
 npm run simulate:baseline  # Phase 2.1 engine baseline
 npm run simulate:strategic # Phase 2.2 strategy experiments
@@ -42,40 +43,45 @@ npm run dev               # play it
 
 ## Current state (2026-12-26)
 
-Phase 1, 2, 2.1 and 2.2 are implemented on `feature/phase-1-playable-squad`.
-`main` holds only the documentation bootstrap. A full Division 10 season is
-playable end to end.
+Phases 1, 2, 2.1, 2.2 and **2.3** are implemented on
+`feature/phase-1-playable-squad` (PR #1). `main` holds only the documentation
+bootstrap. A full Division 10 season is playable end to end.
 
-**The validated core problem:** `src/game/match.ts` collapses an entire team
-into two scalars — `attackStrength` and `defenceStrength` — then resolves the
-match as 8 identical Bernoulli chances per side. Consequently:
+**Phase 2.3 fixed the problem that blocked the game's identity.** `match.ts`
+used to collapse a team into two scalars and roll 8 identical chances, so
+manager philosophy was never read, all five recipes applied the same buff, and
+formations were reskinned slot counts. It now computes a per-channel attack
+rating and resistance across five football situations — transition, build-up,
+wide, central, direct — allocates a 20-chance budget across them, and resolves
+each against the opponent's resistance in that channel.
 
-- Manager philosophy is **never read** by the engine. The three philosophies
-  produce byte-identical match-by-match results.
-- All five synergy recipes apply the **same** `+2.4 attack / +1.8 defence`.
-  They have no distinct tactical signature.
-- The three formations differ by ≤1pp win rate, and that gap is confounded by
-  `formationSynergyEaseByFormationId` only having 5-3-2 entries.
-- Youth investment is inert; there is no aging or development loop.
+What that bought:
 
-And from the 2026-12-26 verification:
+- Manager philosophy is read. Each philosophy has a volume vector and a
+  resistance vector, so sides create and *deny* different things.
+- Each recipe leads its own channel. Recipes grew from two roles to three, so
+  the starting XI activates **one** recipe (not three) and Channel Runner is a
+  genuine find.
+- Slot participation drives chance *volume*, so shape changes the route to goal.
+- Match reports read in football terms: "7 through build-up, 4 from wide areas…"
 
-- Four of five recipes need only **two** roles, so the default starting XI
-  begins with **three of five recipes already Activated** — there is no
-  chemistry left to discover.
-- `evaluateSynergies` matches on a `Set` of roles, so **position is irrelevant
-  to chemistry**: a Target Forward at centre-back still completes Direct Outlet.
-- Elite rarity is **unreachable** — weighted in config, but no Elite player
-  exists in `players.ts`.
+**Two things are still honestly broken, and the docs say so:**
 
-Nothing that makes a squad *feel* distinct has anywhere to express itself. The
-next milestone is **2.3**, specified in
-`docs/decisions/006-match-engine-situational-channels.md` — **proposed, not
-approved. Do not start building it unasked.**
+- **Formation does not change win rate.** All three shapes sit inside each
+  other's 95% CI. They differ tactically, not competitively. Whether that feels
+  meaningful is a playtest question nobody has answered.
+- **Youth investment is inert.** Still no aging or development. The
+  `youth-investment` policy row measures nothing — do not cite it.
 
-Read `docs/HANDOFF.md` §0 first: it reconciles every claim in the handoff body
-against the real code, and the body is stale in ways that matter (role names,
-recipe sizes, test counts, which phase is next).
+Also still open: Elite rarity has no candidates; the role vocabulary does not
+match handoff §5.6; the inspector shows all three layers at once; no duplicates
+or three-copy upgrade; no persistent saves; **and no human has ever played it.**
+
+Next milestone is **2.4, player development and aging** — proposed in
+`docs/ROADMAP.md`, not approved. Do not start it unasked.
+
+Read `docs/HANDOFF.md` §0 before trusting the handoff body: it reconciles the
+document against the code, and the body is stale in ways that matter.
 
 ## Working protocol
 

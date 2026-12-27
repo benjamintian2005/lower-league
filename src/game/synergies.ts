@@ -1,23 +1,35 @@
 import type { Player, SynergyProgress, SynergyRecipe } from '../types/game'
 
+/**
+ * Every recipe takes three roles. Phase 2.3 grew the four two-role recipes
+ * because two-role recipes meant one player made a recipe Emerging and two
+ * Activated it, so the default starting XI shipped with three of five recipes
+ * already complete and nothing left to discover.
+ *
+ * The starting XI now completes only Controlled Build-up. Channel Runner is
+ * deliberately the missing piece in three recipes and is absent from the
+ * starting squad, so finding one in the market is a real pivot.
+ */
 export const SYNERGY_RECIPES: SynergyRecipe[] = [
-  { id: 'controlled-build-up', name: 'Controlled Build-up', description: 'Build through composed defenders and a deep playmaker.', requiredRoles: ['Ball-Playing Defender', 'Deep-Lying Playmaker'] },
-  { id: 'transition-attack', name: 'Transition Attack', description: 'Win the ball, then threaten space behind.', requiredRoles: ['Anchor', 'Channel Runner'] },
-  { id: 'wide-overload', name: 'Wide Overload', description: 'Use wingback width to open a creator inside.', requiredRoles: ['Wingback', 'Creator'] },
-  { id: 'midfield-control', name: 'Midfield Control', description: 'Layer protection, circulation, and invention.', requiredRoles: ['Anchor', 'Deep-Lying Playmaker', 'Creator'] },
-  { id: 'direct-outlet', name: 'Direct Outlet', description: 'Connect a target forward to a runner beyond.', requiredRoles: ['Target Forward', 'Channel Runner'] },
+  { id: 'controlled-build-up', name: 'Controlled Build-up', description: 'Play out from a composed keeper through defenders who can pass and a deep playmaker.', requiredRoles: ['Sweeper Keeper', 'Ball-Playing Defender', 'Deep-Lying Playmaker'] },
+  { id: 'transition-attack', name: 'Transition Attack', description: 'Win the ball deep, carry it through midfield, and threaten the space behind.', requiredRoles: ['Anchor', 'Box-to-Box', 'Channel Runner'] },
+  { id: 'wide-overload', name: 'Wide Overload', description: 'Use wingback width and a creator inside to free a runner beyond the full-back.', requiredRoles: ['Wingback', 'Creator', 'Channel Runner'] },
+  { id: 'midfield-control', name: 'Midfield Control', description: 'Layer protection, circulation, and invention through the middle.', requiredRoles: ['Anchor', 'Deep-Lying Playmaker', 'Box-to-Box'] },
+  { id: 'direct-outlet', name: 'Direct Outlet', description: 'Hit a target forward, feed the press, and run beyond him.', requiredRoles: ['Target Forward', 'Pressing Forward', 'Channel Runner'] },
 ]
 
+/**
+ * A recipe is Activated when every role is present and Emerging when exactly
+ * one role is missing. Anything further away is Dormant, so partial progress
+ * means "one signing away" rather than "has any one of these".
+ */
 export function evaluateSynergies(players: Player[]): SynergyProgress[] {
   const squadRoles = new Set(players.map((player) => player.role))
 
   return SYNERGY_RECIPES.map((recipe) => {
     const matchedRoles = recipe.requiredRoles.filter((role) => squadRoles.has(role))
-    const stage = matchedRoles.length === 0
-      ? 'Dormant'
-      : matchedRoles.length === recipe.requiredRoles.length
-        ? 'Activated'
-        : 'Emerging'
+    const missing = recipe.requiredRoles.length - matchedRoles.length
+    const stage = missing === 0 ? 'Activated' : missing === 1 ? 'Emerging' : 'Dormant'
 
     return { recipe, matchedRoles, stage }
   })

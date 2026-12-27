@@ -38,3 +38,31 @@ Do not use an untested hypothesis as evidence that a mechanic is successful.
   of five recipes Activated, and results are not explainable in football terms.
 - **Follow-up experiment:** a real human playtest is still required. Nothing here
   is evidence that any mechanic is enjoyable.
+
+## 2026-12-26 — Phase 2.3 verification run (not a human playtest)
+
+- **Date / build:** 2026-12-26, channel-based match engine, dev server.
+- **Participants and context:** Claude Opus 5 agent. **Again, no human player.**
+- **Scenario:** Season-start window, one signing, one swap, matchday 1.
+- **What happened:** The XI opened with Controlled Build-up 3/3 Activated,
+  Transition Attack 1/3 Dormant, and three recipes at 2/3. The season-start
+  board offered Elle Voss (Channel Runner, 69, £13k) and Davi Orta (Box-to-Box,
+  72, £14k) — the two roles the squad is missing. Signing Voss changed nothing
+  while she sat on the bench. Swapping her into the LWB slot for Nico Silva
+  (70, Wingback) took chemistry from **1 active to 3 active**: Wide Overload and
+  Direct Outlet both completed, and Transition Attack moved from Dormant to
+  Emerging. The match finished 0-0.
+- **What was legible:** the route-to-goal line read "2 in transition, 7 through
+  build-up, 4 from wide areas, 4 through the middle, 3 direct to the forwards
+  out of 20 chances", and the two managers' lines described different intents
+  and different things they defend. Wide chances rose after Wide Overload
+  activated.
+- **Interpretation:** the intended discovery moment exists and is reachable in
+  one decision — and it rewarded fielding a *lower-rated* player, which is
+  Principle 2 and Principle 4 working together. The report is legible in
+  football terms for the first time.
+- **Caveat:** an agent clicking through a known-good path is not evidence that
+  any of this is fun, that the chemistry panel is discoverable, or that a player
+  would understand why Voss was the right signing.
+- **Follow-up experiment:** a human playtest, specifically watching whether the
+  player notices the 2/3 recipes and connects them to the market board.

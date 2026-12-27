@@ -11,6 +11,9 @@
 
 # 0. Verification addendum — 2026-12-26
 
+**Updated 2026-12-26 after Phase 2.3 shipped.** Items marked *(fixed in 2.3)*
+were true when this addendum was first written and have since been addressed.
+
 **Added after the handoff was written.** The body below is preserved unchanged
 as the historical record of product intent. This section resolves every
 claim in it that the document itself marked "verify before assuming," against a
@@ -39,13 +42,13 @@ for it. Use the repository's "2.3" vocabulary, not "Phase 3".
 | # | Body's claim | Verified |
 | --- | --- | --- |
 | 1 | Only 5-3-2 playable | **Confirmed.** `FORMATIONS` contains one entry. 4-3-3 and 4-2-3-1 exist only inside the Phase 2.2 harness. |
-| 2 | Opponents are near-clone templates | **Confirmed, and worse than described.** In a live matchday 3, Millgate Athletic posted 71.7 attack / 72.3 defence — identical to the player's club to one decimal. |
-| 3 | Manager philosophy does not influence matches | **Confirmed.** `Manager.philosophy` appears nowhere in `match.ts`. All three philosophies produce byte-identical paired results. |
+| 2 | Opponents are near-clone templates | *(partly fixed in 2.3)* Each club's philosophy is now a real configured entry, so they deny different things; attributes are still near-identical. Was: In a live matchday 3, Millgate Athletic posted 71.7 attack / 72.3 defence — identical to the player's club to one decimal. |
+| 3 | Manager philosophy does not influence matches | *(fixed in 2.3)* Was confirmed; the engine now reads it. `Manager.philosophy` appears nowhere in `match.ts`. All three philosophies produce byte-identical paired results. |
 | 4 | Cannot hire or fire managers | **Confirmed.** No hire/fire/manager-market code exists. |
-| 5 | Recipes add generic attack/defence | **Confirmed.** `synergyStrengthByStage` is keyed on stage only; recipe identity is mechanically inert. |
+| 5 | Recipes add generic attack/defence | *(fixed in 2.3)* Each recipe now leads its own channel. `synergyStrengthByStage` is keyed on stage only; recipe identity is mechanically inert. |
 | 6 | Age and potential affect nothing | **Confirmed.** `age` and `potential` appear in exactly one place in `src/game/` — the harness's youth-policy sort key. No development or aging loop exists. |
 | 7 | Inspector shows all layers at once | **Confirmed** visually: rating, age, rarity, traits, potential and all six attributes render simultaneously. |
-| 8 | Explanations do not map to goal events | **Confirmed.** A live 0-1 loss produced a seven-row component breakdown that never mentioned the goal. |
+| 8 | Explanations do not map to goal events | *(partly fixed in 2.3)* Reports now name the route to goal per channel; still no named scorers. A live 0-1 loss produced a seven-row component breakdown that never mentioned the goal. |
 | 9 | Rerolls may reintroduce earlier offers | Still true; still an unresolved design choice, not a defect. |
 | 10 | Elite tier configured but has no candidates | **Confirmed and still open.** `MARKET_CONFIG.rarityWeights` declares `Elite: 0.5`, but `players.ts` contains only Common (7), Uncommon (10) and Rare (7). **No Elite player exists.** Phase 2.1 fixed the *algorithm* so an empty tier is skipped rather than distorting the board — it did not fill the *content* gap. Elite is currently unreachable. |
 | 11 | Home assignment balanced, no home advantage modelled | **Confirmed.** |
@@ -77,7 +80,7 @@ role (`Sweeper Keeper`) that §5.6 omits entirely, plus `Defensive Stalwart`,
 Consequence: **the synergy table in §6.3 describes recipes that cannot be built
 from the implemented role library.** Treat §6.3 as intent, not as a spec.
 
-### 0.3.2 Four of five recipes need two roles, not three
+### 0.3.2 Four of five recipes need two roles, not three *(fixed in 2.3 — every recipe now takes three roles, and the starting XI activates one)*
 
 §6.4 describes progressive activation as 2/3 Emerging → 3/3 Activated. The
 implemented recipes are:
@@ -101,7 +104,7 @@ works directly against Principle 4 (rewarding discovery) and partly explains why
 the `synergy-completion` policy needed only 0.61 purchases per season to
 outperform every other strategy.
 
-### 0.3.3 Recipes ignore formation and position entirely
+### 0.3.3 Recipes ignore formation and position entirely *(still true — recipes match on a role Set; 2.3 made shape matter through slot participation instead)*
 
 `evaluateSynergies` matches against `new Set(players.map(p => p.role))`. Two
 consequences:
@@ -116,7 +119,7 @@ are legal, and recipes never consult position or slot. The only formation-aware
 synergy term is `formationSynergyEaseByFormationId`, a flat per-recipe
 multiplier configured for 5-3-2 alone.
 
-### 0.3.4 The Phase 2.2 formation experiment is confounded
+### 0.3.4 The Phase 2.2 formation experiment is confounded *(fixed in 2.3 — ease and channel bias configured for all shapes)*
 
 Because `formationSynergyEaseByFormationId` has 5-3-2 entries only, the
 harness-only 4-3-3 and 4-2-3-1 default to ease `0`. Part of 5-3-2's ≤1pp edge is

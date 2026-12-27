@@ -9,7 +9,8 @@ import {
   simulateSeasonMatchday,
 } from './campaign'
 import { DIVISION_10_CONFIG, MATCH_CONFIG } from './config'
-import type { DivisionConfig, Fixture, FormationDefinition, FormationSlotDefinition, MatchFactorKind, MatchSimulationConfig, SeasonClub, SeasonState } from './domain'
+import type { DivisionConfig, Fixture, FormationDefinition, FormationSlotDefinition, MatchChannel, MatchFactorKind, MatchSimulationConfig, SeasonClub, SeasonState } from './domain'
+import { MATCH_CHANNELS } from './domain'
 import { FIVE_THREE_TWO, FORMATIONS } from './formations'
 import { simulateFixture } from './match'
 import { createSeededRandom, deriveSeed } from './random'
@@ -103,6 +104,9 @@ interface MatchBatch {
   meanAttack: number
   meanDefence: number
   meanFactors: Record<MatchFactorKind, number>
+  channelShare: Record<MatchChannel, number>
+  channelGoalShare: Record<MatchChannel, number>
+  leadChannel: MatchChannel
 }
 
 export interface FormationScenarioResult {
@@ -117,16 +121,24 @@ export interface FormationScenarioResult {
   meanDefence: number
   meanAttributesFactor: number
   meanPositionFitFactor: number
+  /** Chance distribution the shape produces — whether formations differ tactically. */
+  channelShare: Record<MatchChannel, number>
+  leadChannel: MatchChannel
   pairedWinRateDifferenceVs532: number
   pairedWinRateDifferenceVs53295: ConfidenceInterval
 }
 
 export interface PhilosophyScenarioResult {
   philosophy: keyof typeof PHILOSOPHY_SITUATIONS
-  currentlyInfluencedSituation: null
-  proposedSituationForTesting: string
+  /** The situation this philosophy models. Phase 2.3 made the engine read it. */
+  modelledSituation: string
   outcomes: MatchOutcomeReport
+  /** Phase 2.2 recorded this as true for every philosophy. It must now be false. */
   identicalMatchByMatchToCounterattack: boolean
+  channelShare: Record<MatchChannel, number>
+  leadChannel: MatchChannel
+  /** Channels this philosophy defends harder, read from configuration. */
+  resistanceChannels: MatchChannel[]
 }
 
 export interface SynergyRecipeScenarioResult {
@@ -144,7 +156,13 @@ export interface SynergyRecipeScenarioResult {
   completedWinRate95: ConfidenceInterval
   pairedWinRateDifferenceVsDormant: number
   pairedWinRateDifferenceVsDormant95: ConfidenceInterval
-  observedMechanicalEffect: 'generic attack and defence strength only'
+  /** Chance distribution when the recipe is complete — its tactical signature. */
+  completedChannelShare: Record<MatchChannel, number>
+  dormantChannelShare: Record<MatchChannel, number>
+  /** The channel the completed recipe pushes the most chances through. */
+  completedLeadChannel: MatchChannel
+  /** Largest shift in chance share the recipe causes, against dormant. */
+  largestChannelShift: number
 }
 
 export type RecruitmentPolicy = 'no-purchases' | 'highest-overall' | 'positional-improvement' | 'synergy-completion' | 'youth-investment'
@@ -181,8 +199,9 @@ export interface StrategicValidationReport {
   methodology: {
     pairedSeeds: true
     confidence: '95%; Wilson intervals for rates and paired normal intervals for within-seed differences'
-    applicationGameplayChanged: false
-    formationImplementation: 'experiment-only slot definitions using existing match engine and weights'
+    applicationGameplayChanged: true
+    formationImplementation: 'experiment-only slot definitions using existing match engine and weights',
+    phase: '2.3 — channel-based match engine; synergy ease is now configured for all three shapes, removing the Phase 2.2 formation confound'
   }
   formations: FormationScenarioResult[]
   managerPhilosophies: PhilosophyScenarioResult[]
@@ -295,10 +314,12 @@ function runMatchBatch(options: MatchBatchOptions): MatchBatch {
   const goalsFor: number[] = []
   const goalsAgainst: number[] = []
   const factorTotals: Record<MatchFactorKind, number> = {
-    attributes: 0, 'position-fit': 0, roles: 0, traits: 0, synergy: 0, manager: 0, randomness: 0,
+    attributes: 0, 'position-fit': 0, roles: 0, traits: 0, synergy: 0, manager: 0, randomness: 0, channels: 0,
   }
   let attackTotal = 0
   let defenceTotal = 0
+  const channelChances: Record<MatchChannel, number> = { transition: 0, 'build-up': 0, wide: 0, central: 0, direct: 0 }
+  const channelGoals: Record<MatchChannel, number> = { transition: 0, 'build-up': 0, wide: 0, central: 0, direct: 0 }
 
   for (let iteration = 0; iteration < options.iterations; iteration += 1) {
     const seed = deriveSeed(options.seed, `match:${iteration}`)
@@ -309,7 +330,13 @@ function runMatchBatch(options: MatchBatchOptions): MatchBatch {
     attackTotal += result.homeBreakdown.attackStrength
     defenceTotal += result.homeBreakdown.defenceStrength
     for (const factor of result.homeBreakdown.factors) factorTotals[factor.kind] += factor.value
+    for (const entry of result.homeBreakdown.channels) {
+      channelChances[entry.channel] += entry.chances
+      channelGoals[entry.channel] += entry.goals
+    }
   }
+
+  const totalChances = MATCH_CHANNELS.reduce((sum, channel) => sum + channelChances[channel], 0) || 1
 
   return {
     outcomes,
@@ -317,6 +344,9 @@ function runMatchBatch(options: MatchBatchOptions): MatchBatch {
     meanAttack: round(attackTotal / options.iterations),
     meanDefence: round(defenceTotal / options.iterations),
     meanFactors: Object.fromEntries(Object.entries(factorTotals).map(([kind, value]) => [kind, round(value / options.iterations)])) as Record<MatchFactorKind, number>,
+    channelShare: Object.fromEntries(MATCH_CHANNELS.map((channel) => [channel, round(channelChances[channel] / totalChances)])) as Record<MatchChannel, number>,
+    channelGoalShare: Object.fromEntries(MATCH_CHANNELS.map((channel) => [channel, round(channelGoals[channel] / (MATCH_CHANNELS.reduce((sum, key) => sum + channelGoals[key], 0) || 1))])) as Record<MatchChannel, number>,
+    leadChannel: [...MATCH_CHANNELS].sort((left, right) => channelChances[right] - channelChances[left])[0],
   }
 }
 
@@ -397,6 +427,8 @@ export function runFormationExperiment(seed: string, iterations: number): Format
       meanDefence: batch.meanDefence,
       meanAttributesFactor: batch.meanFactors.attributes,
       meanPositionFitFactor: batch.meanFactors['position-fit'],
+      channelShare: batch.channelShare,
+      leadChannel: batch.leadChannel,
       pairedWinRateDifferenceVs532: index === 0 ? 0 : pairedDelta.mean,
       pairedWinRateDifferenceVs53295: index === 0 ? [0, 0] : pairedDelta.interval,
     }
@@ -414,10 +446,12 @@ export function runPhilosophyExperiment(seed: string, iterations: number): Philo
   })
   return philosophies.map((philosophy, index) => ({
     philosophy,
-    currentlyInfluencedSituation: null,
-    proposedSituationForTesting: PHILOSOPHY_SITUATIONS[philosophy],
+    modelledSituation: PHILOSOPHY_SITUATIONS[philosophy],
     outcomes: batches[index].report,
     identicalMatchByMatchToCounterattack: batches[index].outcomes.every((entry, matchIndex) => entry === batches[0].outcomes[matchIndex]),
+    channelShare: batches[index].channelShare,
+    leadChannel: batches[index].leadChannel,
+    resistanceChannels: MATCH_CHANNELS.filter((channel) => (MATCH_CONFIG.philosophyChannelBias[philosophy]?.resistance[channel] ?? 0) > 0),
   }))
 }
 
@@ -479,7 +513,10 @@ export function runSynergyRecipeExperiment(seed: string, iterations: number): Sy
       completedWinRate95: completedBatch.report.winRate95,
       pairedWinRateDifferenceVsDormant: difference.mean,
       pairedWinRateDifferenceVsDormant95: difference.interval,
-      observedMechanicalEffect: 'generic attack and defence strength only',
+      completedChannelShare: completedBatch.channelShare,
+      dormantChannelShare: dormantBatch.channelShare,
+      completedLeadChannel: completedBatch.leadChannel,
+      largestChannelShift: round(Math.max(...MATCH_CHANNELS.map((channel) => Math.abs(completedBatch.channelShare[channel] - dormantBatch.channelShare[channel])))),
     }
   })
 }
@@ -722,8 +759,9 @@ export function runStrategicValidation(seed: string, matchIterations: number, se
     methodology: {
       pairedSeeds: true,
       confidence: '95%; Wilson intervals for rates and paired normal intervals for within-seed differences',
-      applicationGameplayChanged: false,
+      applicationGameplayChanged: true,
       formationImplementation: 'experiment-only slot definitions using existing match engine and weights',
+    phase: '2.3 — channel-based match engine; synergy ease is now configured for all three shapes, removing the Phase 2.2 formation confound',
     },
     formations: runFormationExperiment(deriveSeed(seed, 'formations'), matchIterations),
     managerPhilosophies: runPhilosophyExperiment(deriveSeed(seed, 'philosophies'), matchIterations),

@@ -59,7 +59,32 @@ export interface Fixture {
   isPromotionPlayoff: boolean
 }
 
-export type MatchFactorKind = 'attributes' | 'position-fit' | 'roles' | 'traits' | 'synergy' | 'manager' | 'randomness'
+/**
+ * The football situations a chance can be created through. Phase 2.3 replaced a
+ * single undifferentiated chance pool with these channels so that formations,
+ * manager philosophies, and synergy recipes have somewhere to express a
+ * distinct identity instead of all summing into one attack total.
+ */
+export const MATCH_CHANNELS = ['transition', 'build-up', 'wide', 'central', 'direct'] as const
+
+export type MatchChannel = (typeof MATCH_CHANNELS)[number]
+
+export type ChannelVector = Record<MatchChannel, number>
+
+export interface ChannelOutcome {
+  channel: MatchChannel
+  /** Chances allocated to this channel out of the configured per-side budget. */
+  chances: number
+  goals: number
+  /** Participation-weighted attacking rating this team brings to the channel. */
+  attackRating: number
+  /** Opposing resistance the channel was played against. */
+  resistanceFaced: number
+  /** Per-chance conversion probability after clamping. */
+  conversion: number
+}
+
+export type MatchFactorKind = 'attributes' | 'position-fit' | 'roles' | 'traits' | 'synergy' | 'manager' | 'randomness' | 'channels'
 
 export interface MatchFactor {
   kind: MatchFactorKind
@@ -70,8 +95,11 @@ export interface MatchFactor {
 
 export interface TeamMatchBreakdown {
   clubId: string
+  /** Volume-weighted summary of the channel attack ratings. Kept for comparison and display. */
   attackStrength: number
+  /** Volume-weighted summary of the channel resistances. */
   defenceStrength: number
+  channels: ChannelOutcome[]
   factors: MatchFactor[]
 }
 
@@ -105,6 +133,16 @@ export interface StrengthAdjustment {
   defence: number
 }
 
+/** How much a formation slot takes part in each channel, before player quality. */
+export type SlotChannelParticipation = Record<FormationSlotRole, Partial<ChannelVector>>
+
+export interface PhilosophyChannelBias {
+  /** Shifts how many chances the team creates through each channel. */
+  volume: Partial<ChannelVector>
+  /** Shifts how well the team resists the opponent's chances in each channel. */
+  resistance: Partial<ChannelVector>
+}
+
 export interface MatchSimulationConfig {
   weightsBySlotRole: Record<FormationSlotRole, MatchSlotWeights>
   positionFitAdjustment: Record<'natural' | 'secondary' | 'out-of-position', StrengthAdjustment>
@@ -114,6 +152,29 @@ export interface MatchSimulationConfig {
   managerSpecialtyMultiplier: number
   preferredFormationBonus: number
   formationSynergyEaseByFormationId: Record<string, Record<string, number>>
+  /** Attribute profile that decides how good a team is at creating through each channel. */
+  channelAttackWeights: Record<MatchChannel, AttributeWeights>
+  /** Attribute profile that decides how well a team resists each channel. */
+  channelDefenceWeights: Record<MatchChannel, AttributeWeights>
+  slotChannelParticipation: SlotChannelParticipation
+  /** Share of the chance budget each channel starts with, before any bias. */
+  channelVolumeBaseline: ChannelVector
+  /** Formation shape pushes chances toward the channels its slots naturally serve. */
+  formationChannelBias: Record<string, Partial<ChannelVector>>
+  /**
+   * How strongly the lineup's own slot participation redistributes chance
+   * volume. This is what makes a shape mechanical without a hand-written table
+   * per formation: fielding two wingbacks generates more wide chances, not
+   * merely better ones. The effect is zero-mean, so it never changes the total.
+   */
+  slotParticipationVolumeWeight: number
+  /** Each recipe weights channels by a vector, so overlapping recipes blend. */
+  recipeChannelBias: Record<string, Partial<ChannelVector>>
+  philosophyChannelBias: Record<string, PhilosophyChannelBias>
+  /** Scales a recipe's channel vector by its activation stage. */
+  synergyChannelStrengthByStage: Record<'Emerging' | 'Activated', number>
+  /** Extra channel weight a manager contributes to their specialty recipe. */
+  managerChannelMultiplier: number
   randomStrengthSwing: number
   chanceEventsPerSide: number
   baseChanceProbability: number

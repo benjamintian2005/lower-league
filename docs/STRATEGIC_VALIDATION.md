@@ -1,5 +1,10 @@
 # Phase 2.2 strategic validation
 
+> **Superseded in part by Phase 2.3 (2026-12-26).** The findings below were the
+> evidence that motivated the channel-based match engine. They describe the
+> pre-2.3 engine. Jump to "Phase 2.3 re-run" at the end for the current numbers.
+
+
 This phase measures the current squad-building rules and uses isolated harness policies for mechanics that are not yet implemented. It does not change application gameplay, UI, or production balance. Reproduce the report with:
 
 ```sh
@@ -96,3 +101,86 @@ The naïve overall policy raises average starting overall but lowers natural fit
 3. Add the three formations to a non-UI experiment catalog and compare multiple quality-matched lineups per formation. Keep the current UI unchanged until the formations prove viable.
 4. Decide whether player development is in scope. If so, approve one small growth rule before claiming youth investment has value.
 5. Expand paired runs across several lineup templates and seeds, then revisit tuning only where the measured effects are consistent.
+
+
+---
+
+# Phase 2.3 re-run — 2026-12-26
+
+Same seeds, same sample sizes, same interval methods, against the channel-based
+engine. Reproduce with `npm run simulate:strategic`.
+
+## Manager philosophies — the headline change
+
+Phase 2.2 measured all three as **byte-identical** (775-608-617 each), because
+`Manager.philosophy` was never read. It is now read.
+
+| Philosophy | Win rate | Identical to Counterattack | Chance share T / B / W / C / D | Defends |
+| --- | ---: | --- | --- | --- |
+| Counterattack | 40.70% | reference | 15 / 30 / 20 / 15 / 20 | the middle, direct balls |
+| Possession | 40.30% | **no** | 10 / 35 / 20 / 20 / 15 | the counter, direct balls |
+| Gegenpress | 40.60% | **no** | 15 / 30 / 20 / 20 / 15 | build-up, the flanks |
+
+Win rates are close together, which is intended — no philosophy should dominate.
+What differs is the route to goal and what each side denies. Note that all three
+still *lead* with build-up: this XI completes Controlled Build-up, and a manager
+shifts emphasis rather than overwriting the squad's identity. That is handoff
+§7.2 behaving as specified, not a failure to take effect.
+
+## Synergy recipes — each now has a signature
+
+Phase 2.2: every recipe applied an identical `+2.4 attack / +1.8 defence` and
+the report recorded `observedMechanicalEffect: "generic attack and defence
+strength only"`. That field no longer exists, because the effect is no longer
+generic.
+
+| Recipe | Lead channel | Largest share shift vs dormant | Paired win-rate Δ vs dormant (95% CI) |
+| --- | --- | ---: | --- |
+| Controlled Build-up | build-up | +0.200 | +1.85 points [+1.20, +2.50] |
+| Transition Attack | transition | +0.150 | +4.05 points [+3.19, +4.91] |
+| Wide Overload | wide | +0.150 | +2.85 points [+2.12, +3.58] |
+| Midfield Control | central | +0.150 | +3.80 points [+2.93, +4.67] |
+| Direct Outlet | direct | +0.200 | +3.70 points [+2.87, +4.53] |
+
+Every recipe leads a different channel. Swapping one for another changes *which*
+situation the team attacks through, not only the size of one number.
+
+## Formations — tactically distinct, competitively level
+
+| Formation | Win rate | Paired Δ vs 5-3-2 (95% CI) | Chance share T / B / W / C / D |
+| --- | ---: | --- | --- |
+| 5-3-2 | 38.45% | reference | 10 / 30 / 20 / 20 / 20 |
+| 4-3-3 | 38.20% | -0.25 points [-0.72, +0.22] | 15 / 25 / 25 / 15 / 20 |
+| 4-2-3-1 | 38.55% | +0.10 points [-0.52, +0.72] | 15 / 25 / 25 / 20 / 15 |
+
+Both intervals contain zero: **no formation is better**. All three now produce
+different chance distributions, so formation changes how you score rather than
+whether you win. Whether that reads as a meaningful choice to a player is a
+playtest question this harness cannot answer.
+
+The Phase 2.2 confound is removed — synergy ease and channel bias are now
+configured for all three shapes, including the experiment-only ids.
+
+## Recruitment policies
+
+| Policy | Promotion | Δ vs no purchases (95% CI) | Mean activated recipes |
+| --- | ---: | --- | ---: |
+| no-purchases | 22.9% | reference | 1.00 |
+| highest-overall | 22.9% | +0.00 points [-0.88, +0.88] | 1.48 |
+| positional-improvement | 23.3% | +0.40 points [-0.08, +0.88] | 1.00 |
+| **synergy-completion** | **27.3%** | **+4.40 points [+3.13, +5.67]** | **2.60** |
+| youth-investment | 22.9% | +0.00 points [0, 0] | 1.00 |
+
+Synergy completion strengthened from +2.4pp to +4.4pp. Buying the
+highest-rated available player is now indistinguishable from buying nothing.
+
+**Youth investment remains bit-identical to no purchases.** There is still no
+aging or development loop, so this row measures nothing. Do not read it as
+evidence that youth investment is a weak strategy.
+
+## What is still not established
+
+- That any of this is *enjoyable*. No human has played it.
+- That five channels are the right vocabulary, or five the right number.
+- That formation choice feels meaningful despite being competitively level.
+- Anything about long-term play: one division, one season, no development.
