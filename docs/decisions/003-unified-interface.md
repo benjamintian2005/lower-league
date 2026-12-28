@@ -5,11 +5,11 @@
 
 ## Decision
 
-Use one primary squad-building screen as the home experience. Markets and match/results are contextual phases in that experience. Do not use permanent Squad, Market, and Match navigation tabs as the organizing model.
+Use one persistent squad-building home screen. Keep the football pitch and squad as its visual centerpiece. Transfer markets appear contextually during designated windows; matches and results are contextual phases of the same interface. Do not use permanent Squad, Market, and Match navigation tabs as the organizing model.
 
 ## Rationale
 
-Squad building is the core activity; a unified screen keeps the squad and pitch central and reduces administrative overhead. Contextual phases preserve the rhythm of transfers and matches without making them competing destinations.
+Squad building is the core activity; a persistent home screen keeps the squad and pitch central and reduces administrative overhead. Contextual phases preserve the rhythm of transfer windows and matches without making them competing destinations.
 
 ## Scope
 
